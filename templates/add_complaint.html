@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% load auth_extras %}
+
+{% block title %}Report Animal Sighting | Wildlife Detection System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+
+            <div class="card shadow-lg border-0 rounded-4">
+
+                <!-- HEADER -->
+                <div class="text-white text-center p-4 rounded-top-4"
+                     style="background: linear-gradient(135deg,#1f3d2b,#2e5a3f);">
+                    <h4 class="fw-bold mb-1" style="color:#d8fbe9 !important;">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Report Animal Sighting
+                    </h4>
+                    <small class="opacity-75" style="color:#e9fff5 !important;">
+                        Help forest authorities respond quickly and keep people safe
+                    </small>
+                </div>
+
+                <!-- BODY -->
+                <div class="card-body p-5">
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        {% for field in form %}
+                            <div class="mb-4">
+
+                                {% if field.field.widget.input_type == "checkbox" %}
+                                    <div class="form-check form-switch">
+                                        {{ field }}
+                                        <label class="form-check-label fw-semibold ms-2">
+                                            {{ field.label }}
+                                        </label>
+                                    </div>
+                                {% else %}
+                                    <label class="form-label fw-semibold">
+                                        {{ field.label }}
+                                    </label>
+                                    {{ field|add_class:"form-control" }}
+                                {% endif %}
+
+                                {% if field.help_text %}
+                                    <div class="form-text">
+                                        {{ field.help_text }}
+                                    </div>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <div class="text-danger small mt-1">
+                                        <i class="bi bi-exclamation-circle"></i>
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+                        {% endfor %}
+
+                        <!-- IMAGE PREVIEW (if image field exists) -->
+                        <div id="imagePreviewContainer" class="mb-3 text-center" style="display:none;">
+                            <img id="imagePreview" class="img-fluid rounded-3 shadow-sm"
+                                 style="max-height:250px;">
+                        </div>
+
+                        <!-- SUBMIT BUTTON -->
+                        <button type="submit"
+                                class="btn w-100 text-white fw-bold py-2 rounded-pill"
+                                style="background: linear-gradient(135deg,#1f3d2b,#2e5a3f); border:none;">
+                            <i class="bi bi-send-fill me-2"></i>
+                            Submit Report
+                        </button>
+
+                    </form>
+
+                    <!-- BACK BUTTON -->
+                    <div class="text-center mt-4">
+                        {% if request.user|is_farmer %}
+                            <a href="{% url 'farmer_section' %}"
+                               class="fw-semibold text-success text-decoration-none">
+                                ← Back to Dashboard
+                            </a>
+                        {% elif request.user|is_resident %}
+                            <a href="{% url 'resident_section' %}"
+                               class="fw-semibold text-success text-decoration-none">
+                                ← Back to Dashboard
+                            </a>
+                        {% else %}
+                            <a href="{% url 'officer_dashboard' %}"
+                               class="fw-semibold text-success text-decoration-none">
+                                ← Back to Dashboard
+                            </a>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+// Image preview (if image field exists)
+const fileInput = document.querySelector("input[type='file']");
+const previewContainer = document.getElementById("imagePreviewContainer");
+const previewImage = document.getElementById("imagePreview");
+
+if (fileInput) {
+    fileInput.addEventListener("change", function () {
+        const file = this.files[0];
+        if (file) {
+            previewContainer.style.display = "block";
+            previewImage.src = URL.createObjectURL(file);
+        }
+    });
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Detection Center{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h4 class="mb-1">Wildlife Detection Center</h4>
+            <small class="text-muted">Live AI monitoring, incident capture, and dangerous animal escalation.</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'view_detections' %}" class="btn btn-outline-secondary btn-sm">View Detection Logs</a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                        <div>
+                            <h5 class="mb-1">
+                                {% if is_community_user %}Mobile Wildlife Photo Upload{% else %}Field Detection Workflow{% endif %}
+                            </h5>
+                            <p class="text-muted mb-2">
+                                {% if is_community_user %}
+                                Officers and villagers can capture or upload animal photos from a phone. The AI checks the image, stores the detection, and raises an alert for dangerous wildlife.
+                                {% else %}
+                                Upload a field photo or use live camera capture. Confirmed dangerous detections are stored and escalated automatically.
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="badge text-bg-light border">1. Upload photo</span>
+                            <span class="badge text-bg-light border">2. AI detects animal</span>
+                            <span class="badge text-bg-light border">3. Detection saved</span>
+                            <span class="badge text-bg-light border">4. Alert generated</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    {% if is_community_user %}Upload or Capture Wildlife Photo{% else %}Upload Image Detection{% endif %}
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'process_image_upload' %}" enctype="multipart/form-data" class="row g-2">
+                        {% csrf_token %}
+                        <div class="col-md-6">
+                            <input name="image" type="file" accept="image/*" capture="environment" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input name="latitude" type="number" step="any" class="form-control" placeholder="Latitude">
+                        </div>
+                        <div class="col-md-3">
+                            <input name="longitude" type="number" step="any" class="form-control" placeholder="Longitude">
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted">
+                                Mobile tip: on supported phones this opens the rear camera directly. Add location when possible to improve routing and risk scoring.
+                            </small>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">Upload and Detect</button>
+                        </div>
+                    </form>
+
+                    {% if result %}
+                    <div class="border rounded p-3 mt-3">
+                        <h6 class="mb-2">Upload Result</h6>
+                        <div><strong>Animal:</strong> {{ result.label }}</div>
+                        <div><strong>Confidence:</strong> {{ result.confidence }}%</div>
+                        <div><strong>Risk:</strong> {{ result.risk_level }}</div>
+                        <div><strong>Stored:</strong> {% if result.event_id %}Yes, detection event #{{ result.event_id }}{% else %}No saved event{% endif %}</div>
+                        <div><strong>Alert:</strong> {% if result.alert %}Generated and routed to response users{% else %}Not required{% endif %}</div>
+                        {% if result.office_assigned %}<div><strong>Nearest Office:</strong> {{ result.office_assigned }}</div>{% endif %}
+                        {% if result.distance_to_village_km %}<div><strong>Village Distance:</strong> {{ result.distance_to_village_km }} km</div>{% endif %}
+                        {% if uploaded_file_url %}
+                        <div class="mt-2">
+                            <img src="{{ uploaded_file_url }}" alt="Uploaded image" class="img-fluid rounded" style="max-height:220px;">
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-warning text-dark">Dangerous Animal Master</div>
+                <div class="card-body">
+                    {% for animal in dangerous_animals %}
+                        <span class="badge bg-danger me-1 mb-1">{{ animal.name }}</span>
+                    {% empty %}
+                        <span class="text-muted">No dangerous animals configured.</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-header bg-secondary text-white">Recent Events</div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Animal</th>
+                                    <th>Risk</th>
+                                    <th>Conf</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for d in recent_detections %}
+                                <tr>
+                                    <td>{{ d.label }}</td>
+                                    <td>{{ d.risk_level|default:"LOW" }}</td>
+                                    <td>{{ d.confidence|floatformat:1 }}%</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="3" class="text-center py-3 text-muted">No events.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-header bg-info text-white">Active Cameras</div>
+                <div class="card-body">
+                    {% for camera in active_cameras|slice:":10" %}
+                    <div class="small mb-1">{{ camera.device_id }} - {{ camera.location_name }}</div>
+                    {% empty %}
+                    <div class="text-muted small">No active cameras.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

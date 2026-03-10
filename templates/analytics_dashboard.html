@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">System Analytics</h3>
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Total Detections</h6>
+                <h2 class="mb-0">{{ total_detections }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Dangerous Detections</h6>
+                <h2 class="mb-0 text-danger">{{ dangerous_count }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

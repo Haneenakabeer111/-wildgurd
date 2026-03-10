@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load auth_extras %}
+
+{% block title %}Manage Officers - WildGuard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">🌿 Forest Officers Management</h3>
+
+        {% if user|is_office %}
+        <a href="{% url 'add_officer' %}" class="btn btn-success shadow-sm">
+            ➕ Add New Officer
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Search -->
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+        <div class="card-body">
+            <input type="text" id="searchInput"
+                   class="form-control"
+                   placeholder="🔍 Search officer by name, station or email...">
+        </div>
+    </div>
+
+    <!-- Officers Table -->
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-0 table-responsive">
+
+            <table class="table table-hover align-middle mb-0" id="officerTable">
+
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 py-3">Officer</th>
+                        <th>Station</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for officer in officers %}
+                    <tr>
+
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+
+                                {% if officer.profile_photo %}
+                                <img src="{{ officer.profile_photo.url }}"
+                                     class="rounded-circle me-3 border"
+                                     style="width:45px;height:45px;object-fit:cover;">
+                                {% else %}
+                                <div class="bg-success text-white rounded-circle d-flex justify-content-center align-items-center me-3 fw-bold"
+                                     style="width:45px;height:45px;">
+                                    {{ officer.user.username|slice:":1"|upper }}
+                                </div>
+                                {% endif %}
+
+                                <div>
+                                    <div class="fw-bold">
+                                        {{ officer.user.get_full_name|default:officer.user.username }}
+                                    </div>
+                                    <small class="text-muted">
+                                        Officer ID: #{{ officer.id }}
+                                    </small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ officer.station.name|default:officer.location|default:"Not Assigned" }}
+                        </td>
+
+                        <td>
+                            {{ officer.phone_number|default:"N/A" }}
+                        </td>
+
+                        <td>
+                            {{ officer.user.email|default:"N/A" }}
+                        </td>
+
+                        <td>
+                            {% if officer.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end pe-4">
+                            <a href="{% url 'officer_profile' officer.id %}"
+                               class="btn btn-sm btn-outline-primary">👁</a>
+
+                            <a href="{% url 'edit_officer' officer.id %}"
+                               class="btn btn-sm btn-outline-warning">✏</a>
+
+                            <a href="{% url 'delete_officer' officer.id %}"
+                               class="btn btn-sm btn-outline-danger"
+                               onclick="return confirm('Delete this officer permanently? This action cannot be undone.')">🗑</a>
+                        </td>
+
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            🚫 No officers found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Search Script -->
+<script>
+const searchInput = document.getElementById("searchInput");
+searchInput.addEventListener("keyup", function () {
+    const value = this.value.toLowerCase();
+    const rows = document.querySelectorAll("#officerTable tbody tr");
+
+    rows.forEach(row => {
+        row.style.display =
+            row.innerText.toLowerCase().includes(value) ? "" : "none";
+    });
+});
+</script>
+
+{% endblock %}

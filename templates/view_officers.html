@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+.officer-head {
+    background: linear-gradient(135deg, #0b3d2e, #145a46 55%, #0f4c81);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 12px 24px rgba(11, 61, 46, 0.22);
+}
+.officer-head h2 {
+    color: #f3fff9 !important;
+}
+</style>
+<div class="container mt-4">
+    <div class="officer-head d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2 class="mb-0"><i class="bi bi-person-badge"></i> Forest Officers</h2>
+        {% if can_add_officer %}
+        <a href="{% url 'add_officer' %}" class="btn btn-light fw-semibold">Add New Officer</a>
+        {% endif %}
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Badge Number</th>
+                            <th>Station</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for officer in officers %}
+                        <tr>
+                            <td>{{ officer.name|default:officer.user.username }}</td>
+                            <td>{{ officer.badge_number }}</td>
+                            <td>{{ officer.station.name }}</td>
+                            <td>{{ officer.phone|default:"N/A" }}</td>
+                            <td>
+                                {% if officer.is_on_duty %}
+                                    <span class="badge bg-success">On Duty</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Off Duty</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'view_officer_profile' officer.user.id %}" class="btn btn-sm btn-primary">View Profile</a>
+                                {% if user.is_superuser or user.profile.role == 'office' %}
+                                <a href="{% url 'edit_officer' officer.id %}" class="btn btn-sm btn-outline-warning">Edit</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center">No officers found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Farmer Safety Center{% endblock %}
+
+{% block content %}
+<style>
+.shell { background: radial-gradient(900px 260px at 8% -6%, rgba(20,90,70,.12), transparent); }
+.hero {
+    background: linear-gradient(130deg, #0f4b37, #1f6a4d 52%, #6b4a18);
+    color: #fff; border-radius: 18px; padding: 22px;
+}
+.hero h2, .hero p, .hero small { color: #f6fff7 !important; }
+.metric { background:#fff; border:1px solid #d9e6d8; border-radius:14px; }
+.metric .label { font-size:.78rem; color:#6f7f6c; text-transform:uppercase; letter-spacing:.05em; }
+.metric .value { font-size:1.6rem; font-weight:700; color:#1f2f1f; line-height:1.1; }
+.cardx { background:#fff; border:1px solid #d9e6d8; border-radius:14px; }
+.headx { border-bottom:1px solid #d9e6d8; padding:12px 16px; font-weight:700; }
+.danger-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.danger-card { border:1px solid #d9e6d8; border-radius:10px; overflow:hidden; background:#fff; }
+.danger-card img { width:100%; height:110px; object-fit:cover; display:block; }
+</style>
+
+<div class="container py-4 shell">
+    <div class="hero d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="mb-1">Farmer Safety Center</h2>
+            <p class="mb-1">Welcome, {{ user.first_name|default:user.username }}</p>
+            <small>Scope: {% if location_scope %}{{ location_scope }}{% else %}Not set in profile{% endif %}</small>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'detect_animal' %}" class="btn btn-info fw-semibold">Upload Animal Photo</a>
+            <a href="{% url 'add_complaint' %}" class="btn btn-warning fw-semibold">Report Incident</a>
+            <a href="{% url 'view_complaints' %}" class="btn btn-light fw-semibold">My Complaints</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="metric h-100"><div class="card-body"><div class="label">Pending Alerts</div><div class="value">{{ pending_alert_count }}</div></div></div></div>
+        <div class="col-md-4"><div class="metric h-100"><div class="card-body"><div class="label">Danger Level</div><div class="value">{{ critical_detection_count }} + {{ high_detection_count }}</div><small class="text-danger">Critical + High detections</small></div></div></div>
+        <div class="col-md-4"><div class="metric h-100"><div class="card-body"><div class="label">Pending Complaints</div><div class="value">{{ pending_complaint_count }}</div></div></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="cardx mb-4">
+                <div class="headx">Recent Alerts In Your Area</div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Time</th><th>Animal</th><th>Risk</th><th>Location</th></tr></thead>
+                        <tbody>
+                            {% for alert in recent_alerts %}
+                            <tr>
+                                <td>{{ alert.created_at|date:"M d, Y H:i" }}</td>
+                                <td>{{ alert.detection_event.label|default:"Unknown" }}</td>
+                                <td>{{ alert.detection_event.risk_level|default:"LOW" }}</td>
+                                <td>{{ alert.detection_event.camera.location_name|default:"-" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-3">No alerts yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="cardx">
+                <div class="headx">My Recent Complaints</div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Time</th><th>Message</th><th>Status</th></tr></thead>
+                        <tbody>
+                            {% for complaint in recent_complaints %}
+                            <tr>
+                                <td>{{ complaint.created_at|date:"M d, Y H:i" }}</td>
+                                <td>{{ complaint.message|truncatechars:80 }}</td>
+                                <td>{% if complaint.is_resolved %}<span class="badge bg-success">Resolved</span>{% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center py-3">No complaints submitted.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="cardx mb-4">
+                <div class="headx">Community Photo Alerts</div>
+                <div class="card-body">
+                    <p class="text-muted mb-2">Upload animal photos from the field to help detect wildlife movement near crops and villages.</p>
+                    <div class="small text-muted mb-3">Workflow: Upload photo -> AI detects animal -> System stores detection -> Alert generated for dangerous species.</div>
+                    <a href="{% url 'detect_animal' %}" class="btn btn-primary">Open Mobile Upload</a>
+                </div>
+            </div>
+
+            <div class="cardx mb-4">
+                <div class="headx">Dangerous Animal Images</div>
+                <div class="card-body">
+                    <div class="danger-grid">
+                        {% for event in dangerous_detections %}
+                        <a href="{{ event.image.url }}" target="_blank" rel="noopener" class="danger-card text-decoration-none">
+                            <img src="{{ event.image.url }}" alt="{{ event.label }}">
+                            <div class="p-2">
+                                <div class="fw-semibold text-dark small">{{ event.label }}</div>
+                                <small class="text-muted">{{ event.risk_level }} | {{ event.created_at|date:"M d H:i" }}</small>
+                            </div>
+                        </a>
+                        {% empty %}
+                        <p class="text-muted mb-0">No dangerous images yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="cardx">
+                <div class="headx">Nearest Officer Contacts</div>
+                <div class="card-body">
+                    {% for officer in officer_contacts %}
+                    <div class="border rounded p-2 mb-2">
+                        <div class="fw-semibold">{{ officer.user.get_full_name|default:officer.user.username }}</div>
+                        <small class="text-muted">Station: {{ officer.station.name }} | Badge: {{ officer.badge_number }}</small>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">No nearby officer contacts found.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

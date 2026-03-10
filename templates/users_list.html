@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% block title %}User Administration - WildGuard{% endblock %}
+
+{% block content %}
+
+<style>
+.admin-header{
+    background: linear-gradient(135deg, #0b3d2e, #145a46 55%, #0f4c81);
+    color:white;
+    padding:22px;
+    border-radius:18px;
+    box-shadow: 0 14px 28px rgba(11, 61, 46, 0.22);
+}
+.admin-header h4,
+.admin-header small {
+    color: #f3fff9 !important;
+}
+
+.stat-card{
+    background:#ffffff;
+    border-radius:14px;
+    padding:15px;
+    text-align:center;
+    border:1px solid #d8e6de;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+}
+
+.user-card{
+    border-radius:18px;
+}
+
+.role-badge{
+    padding:6px 12px;
+    font-size:13px;
+    border-radius:8px;
+}
+
+.search-box{
+    max-width:280px;
+}
+
+.table-hover tbody tr:hover{
+    background-color:#eef8f4;
+}
+</style>
+
+<div class="container mt-4">
+
+    <!-- HEADER -->
+    <div class="admin-header mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="mb-1"><i class="bi bi-people"></i> National User Registry</h4>
+            <small>WildGuard Central Administration Panel</small>
+        </div>
+
+        <span class="badge bg-light text-dark fs-6">
+            {{ users.count }} Total Users
+        </span>
+    </div>
+
+    <!-- STATS -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <h5 class="mb-1">{{ users.count }}</h5>
+                <small class="text-muted">Registered Accounts</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <h5 class="mb-1">System Secure</h5>
+                <small class="text-muted">Access Controlled</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <h5 class="mb-1">Live Database</h5>
+                <small class="text-muted">Real-Time Sync</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="d-flex justify-content-end mb-3">
+        <input type="text" id="searchInput"
+               class="form-control search-box"
+               placeholder="🔍 Search username...">
+    </div>
+
+    <!-- TABLE -->
+    <div class="card shadow-sm border-0 user-card">
+        <div class="card-body p-0 table-responsive">
+
+            <table class="table table-hover align-middle mb-0" id="userTable">
+
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 py-3">User</th>
+                        <th>Role</th>
+                        <th>Phone</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Date Joined</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for profile in users %}
+                    <tr>
+
+                        <!-- USER -->
+                        <td class="ps-4 fw-semibold">
+                            <i class="bi bi-person-circle"></i> {{ profile.user.username }}
+                        </td>
+
+                        <!-- ROLE -->
+                        <td>
+                            {% if profile.user.is_superuser %}
+                                <span class="badge bg-dark role-badge">Admin</span>
+                            {% elif profile.role == 'officer' %}
+                                <span class="badge bg-success role-badge">Officer</span>
+                            {% elif profile.role == 'farmer' %}
+                                <span class="badge bg-warning text-dark role-badge">Farmer</span>
+                            {% elif profile.role == 'resident' %}
+                                <span class="badge bg-info text-dark role-badge">Resident</span>
+                            {% elif profile.role == 'office' %}
+                                <span class="badge bg-primary role-badge">Office</span>
+                            {% else %}
+                                <span class="badge bg-secondary role-badge">
+                                    {{ profile.role }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- PHONE -->
+                        <td>
+                            {{ profile.phone|default:"-" }}
+                        </td>
+
+                        <!-- LOCATION -->
+                        <td>
+                            <i class="bi bi-geo-alt"></i> {{ profile.location|default:"Unknown" }}
+                        </td>
+
+                        <!-- STATUS -->
+                        <td>
+                            {% if profile.user.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- DATE -->
+                        <td class="text-muted">
+                            {{ profile.user.date_joined|date:"M d, Y" }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            🚫 No users registered yet
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- SEARCH SCRIPT -->
+<script>
+document.getElementById("searchInput").addEventListener("keyup", function() {
+    let filter = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#userTable tbody tr");
+
+    rows.forEach(row => {
+        let text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+    });
+});
+</script>
+
+{% endblock %}

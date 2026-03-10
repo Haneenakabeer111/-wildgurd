@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Office Management - {{ block.super }}{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* Background */
+body{
+    background:#f4f7fb;
+}
+
+/* Header Section */
+.page-header{
+    background: linear-gradient(135deg,#1e293b,#334155);
+    color:white;
+    padding:25px;
+    border-radius:18px;
+    margin-bottom:25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* Stat Card */
+.stat-box{
+    background: linear-gradient(145deg,#ffffff,#f1f5f9);
+    padding:15px 25px;
+    border-radius:14px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    transition:0.3s ease;
+}
+
+.stat-box:hover{
+    transform:translateY(-4px);
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* Main Card */
+.section-card{
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(6px);
+    border-radius:18px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.08);
+    border:none;
+}
+
+/* Table Styling */
+.table thead{
+    background:#e2e8f0;
+}
+
+.table th{
+    font-size:0.85rem;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+}
+
+.table-hover tbody tr:hover{
+    background:#f1f5f9;
+}
+
+</style>
+
+<div class="container mt-4">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <div>
+            <h2 class="fw-bold mb-1">🏢 Office Management</h2>
+            <small>WildGuard Administrative Control Panel</small>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <a href="{% url 'offices:create' %}" class="btn btn-light fw-semibold">
+                <i class="bi bi-building-add"></i> Add Office
+            </a>
+            <div class="stat-box text-center">
+                <div class="fw-semibold text-muted">Total Offices</div>
+                <div class="fs-4 fw-bold text-primary">
+                    {{ total_offices }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OFFICE TABLE -->
+    <div class="card section-card">
+        <div class="card-header bg-dark text-white fw-bold rounded-top">
+            Registered Office List
+        </div>
+
+        <div class="card-body table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Office Code</th>
+                        <th>District</th>
+                        <th>Coverage Area</th>
+                        <th>Contact</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for office in offices %}
+                    <tr>
+                        <td class="fw-semibold">{{ office.name }}</td>
+                        <td>{{ office.office_code }}</td>
+                        <td>{{ office.district }}</td>
+                        <td>{{ office.coverage_area }}</td>
+                        <td>
+                            {{ office.phone_number }}<br>
+                            <small class="text-muted">{{ office.email }}</small>
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'offices:edit' office.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <a href="{% url 'offices:delete' office.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No offices found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

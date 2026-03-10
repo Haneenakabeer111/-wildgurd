@@ -1,0 +1,11 @@
+Django>=5.0
+django-widget-tweaks
+ultralytics
+opencv-python
+deep-sort-realtime
+numpy
+Pillow
+psycopg2-binary
+requests
+geopy
+tensorflow

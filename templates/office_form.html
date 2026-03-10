@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - WildGuard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-lg border-0 rounded-4">
+
+                <!-- Header -->
+                <div class="card-header bg-success text-white py-3 rounded-top-4">
+                    <h4 class="mb-0">{{ title }}</h4>
+                </div>
+
+                <!-- Body -->
+                <div class="card-body p-4">
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <!-- OFFICE DETAILS -->
+                        <h5 class="fw-bold mb-3">🏢 Office Details</h5>
+
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ field.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <hr class="my-4">
+
+                        <!-- OFFICERS SECTION -->
+                        <h5 class="fw-bold mb-3">👮 Assigned Officers</h5>
+
+                        {{ formset.management_form }}
+
+                        {% for officer_form in formset %}
+                            <div class="border rounded-3 p-3 mb-3 bg-light">
+                                {% for field in officer_form %}
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold">
+                                            {{ field.label }}
+                                        </label>
+                                        {{ field }}
+
+                                        {% if field.errors %}
+                                            <div class="text-danger small">
+                                                {{ field.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+
+                        <!-- Buttons -->
+                        <div class="mt-4 d-flex gap-3">
+                            <button type="submit"
+                                    class="btn btn-success px-4">
+                                💾 Save Office
+                            </button>
+
+                            <a href="{% url 'office_dashboard' %}"
+                               class="btn btn-outline-secondary px-4">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // Style input fields
+    document.querySelectorAll('input, select, textarea').forEach(field => {
+
+        if (field.type !== "hidden") {
+
+            if (field.tagName === "SELECT") {
+                field.classList.add("form-select");
+            } else if (field.type === "checkbox") {
+                field.classList.add("form-check-input");
+            } else {
+                field.classList.add("form-control");
+            }
+
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

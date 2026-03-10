@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Notifications - WildGuard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h3 class="fw-bold mb-4">
+        <i class="bi bi-bell-fill text-warning me-2"></i>
+        System Notifications
+    </h3>
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-0">
+
+            {% if notifications %}
+            <div class="list-group list-group-flush">
+
+                {% for notification in notifications %}
+                <a href="#"
+                   class="list-group-item list-group-item-action p-3 {% if not notification.is_read %}bg-light{% endif %}">
+
+                    <div class="d-flex w-100 justify-content-between align-items-center mb-1">
+                        <strong class="text-dark">
+                            {{ notification.title|default:"System Alert" }}
+                        </strong>
+                        <small class="text-muted">
+                            {{ notification.timestamp|date:"M d, h:i A" }}
+                        </small>
+                    </div>
+
+                    <p class="mb-1 text-secondary small">
+                        {{ notification.message }}
+                    </p>
+
+                    {% if not notification.is_read %}
+                        <span class="badge bg-primary">New</span>
+                    {% endif %}
+
+                </a>
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+            <div class="text-center py-5">
+                <div class="mb-3 text-muted" style="font-size: 3rem;">
+                    <i class="bi bi-bell-slash"></i>
+                </div>
+                <h6 class="text-muted">No new notifications</h6>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

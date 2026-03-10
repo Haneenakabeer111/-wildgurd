@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card border-0 shadow-sm p-4">
+    <h4 class="mb-3">Assign Officer</h4>
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Select Officer</label>
+            <select name="officer" class="form-select" required>
+                {% for officer in officers %}
+                    <option value="{{ officer.id }}">
+                        {{ officer.user.username }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button class="btn btn-success">Assign</button>
+        <a href="{% url 'view_complaints' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+    </div>
+</div>
+{% endblock %}

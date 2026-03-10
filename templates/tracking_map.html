@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2 class="mb-3">🛰️ Real-Time Animal Tracking (DeepSORT + GPS)</h2>
+    
+    <div class="row">
+        <div class="col-md-9">
+            <div id="map" style="height: 600px; border-radius: 10px; border: 2px solid #333;"></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-dark text-white">
+                <div class="card-header">Active Tracks</div>
+                <div class="card-body" id="track-list" style="height: 550px; overflow-y: auto;">
+                    <p class="text-muted">Waiting for data...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Leaflet JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    var map = L.map('map').setView([11.0, 77.0], 10); // Default center
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    var markers = {};
+    var paths = {};
+
+    function fetchTracks() {
+        fetch("{% url 'api_get_tracks' %}")
+        .then(response => response.json())
+        .then(data => {
+            const list = document.getElementById('track-list');
+            list.innerHTML = "";
+
+            data.tracks.forEach(track => {
+                // Update List
+                let item = document.createElement('div');
+                item.className = "alert alert-info p-2 mb-2";
+                item.innerHTML = `<strong>ID: ${track.track_id}</strong> - ${track.animal}<br>
+                                  <small>Speed: ${track.speed} km/h</small>`;
+                list.appendChild(item);
+
+                // Update Map Marker
+                if (markers[track.track_id]) {
+                    markers[track.track_id].setLatLng([track.lat, track.lng]);
+                    paths[track.track_id].addLatLng([track.lat, track.lng]);
+                } else {
+                    // New Track
+                    var iconColor = track.animal.toLowerCase().includes('elephant') ? 'red' : 'blue';
+                    
+                    markers[track.track_id] = L.marker([track.lat, track.lng])
+                        .addTo(map)
+                        .bindPopup(`<b>${track.animal}</b><br>Speed: ${track.speed} km/h`);
+                    
+                    paths[track.track_id] = L.polyline([[track.lat, track.lng]], {color: 'red'}).addTo(map);
+                }
+            });
+        });
+    }
+
+    setInterval(fetchTracks, 2000); // Poll every 2 seconds
+</script>
+{% endblock %}

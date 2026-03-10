@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}Edit Camera{% endblock %}
+
+{% block content %}
+<h3 class="mb-3">Edit Camera: {{ camera.device_id }}</h3>
+<form method="post" class="card border-0 shadow-sm p-4" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+    <div class="mb-3">
+        <label class="form-label fw-semibold">{{ field.label }}</label>
+        {% if field.field.widget.input_type == "checkbox" %}
+            <div class="form-check">
+                {{ field|add_class:"form-check-input" }}
+            </div>
+        {% elif field.name == "station" %}
+            {{ field|add_class:"form-select" }}
+        {% else %}
+            {{ field|add_class:"form-control" }}
+        {% endif %}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        {% for error in field.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+    <div class="mb-3">
+        <button type="button" class="btn btn-outline-primary" id="test-feed-btn">Test Feed URL</button>
+        <div id="test-feed-result" class="small mt-2 text-muted"></div>
+    </div>
+    <div class="mt-2">
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a href="{% url 'view_cameras' %}" class="btn btn-secondary">Back</a>
+    </div>
+</form>
+<script>
+    (function () {
+        const btn = document.getElementById("test-feed-btn");
+        const result = document.getElementById("test-feed-result");
+        if (!btn || !result) return;
+
+        btn.addEventListener("click", async function () {
+            const feed = (document.getElementById("id_feed_url") || {}).value || "";
+            const host = (document.getElementById("id_android_webcam_host") || {}).value || "";
+            const path = (document.getElementById("id_android_stream_path") || {}).value || "";
+            const params = new URLSearchParams({
+                feed_url: feed.trim(),
+                android_webcam_host: host.trim(),
+                android_stream_path: path.trim(),
+            });
+
+            result.className = "small mt-2 text-muted";
+            result.textContent = "Testing feed URL...";
+            try {
+                const resp = await fetch("{% url 'test_camera_feed' %}?" + params.toString(), {
+                    credentials: "same-origin",
+                });
+                const payload = await resp.json();
+                if (resp.ok) {
+                    result.className = "small mt-2 text-success";
+                    result.textContent = payload.message + (payload.normalized_url ? " URL: " + payload.normalized_url : "");
+                } else {
+                    result.className = "small mt-2 text-danger";
+                    result.textContent = payload.message || "Feed test failed.";
+                }
+            } catch (e) {
+                result.className = "small mt-2 text-danger";
+                result.textContent = "Feed test failed. Check network and camera stream app/device.";
+            }
+        });
+    })();
+</script>
+{% endblock %}

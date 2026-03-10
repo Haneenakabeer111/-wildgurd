@@ -1,0 +1,379 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+{% block content %}
+
+<style>
+    body {
+        background: linear-gradient(to right, #eef2f3, #f8f9fa);
+    }
+
+    .top-header {
+        background-color: #0d3b2e;
+        color: white;
+        padding: 18px;
+        text-align: center;
+        font-size: 22px;
+        font-weight: 600;
+    }
+
+    .form-card {
+        border-radius: 14px;
+        border: none;
+    }
+
+    .form-section-title {
+        font-weight: 600;
+        color: #0d3b2e;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #e0e0e0;
+        padding-bottom: 8px;
+    }
+
+    .btn-primary {
+        background-color: #0d3b2e;
+        border: none;
+        padding: 10px 30px;
+    }
+
+    .btn-primary:hover {
+        background-color: #145a45;
+    }
+
+    .form-label {
+        font-weight: 500;
+    }
+
+    .required-star {
+        color: red;
+    }
+
+    .error-text {
+        color: red;
+        font-size: 13px;
+    }
+</style>
+
+<div class="top-header">
+    🌲 Government Forest Department – Officer Registration Portal
+</div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <div class="card shadow-lg form-card p-4">
+
+                <h4 class="text-center mb-4">👮 Register New Forest Officer</h4>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="form-section-title">Officer Information</div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                First Name <span class="required-star">*</span>
+                            </label>
+                            {{ form.first_name|add_class:"form-control" }}
+                            <div class="error-text">{{ form.first_name.errors }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Last Name <span class="required-star">*</span>
+                            </label>
+                            {{ form.last_name|add_class:"form-control" }}
+                            <div class="error-text">{{ form.last_name.errors }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Phone Number <span class="required-star">*</span>
+                            </label>
+                            {{ form.phone_number|add_class:"form-control" }}
+                            <div class="error-text">{{ form.phone_number.errors }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Email Address <span class="required-star">*</span>
+                            </label>
+                            {{ form.email|add_class:"form-control" }}
+                            <div class="error-text">{{ form.email.errors }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Office <span class="required-star">*</span>
+                            </label>
+                            {{ form.office|add_class:"form-select" }}
+                            <div class="error-text">{{ form.office.errors }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                District <span class="required-star">*</span>
+                            </label>
+                            {{ form.district|add_class:"form-select" }}
+                            <div class="error-text">{{ form.district.errors }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Division <span class="required-star">*</span>
+                            </label>
+                            {{ form.division|add_class:"form-select" }}
+                            <div class="error-text">{{ form.division.errors }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Assigned Station <span class="required-star">*</span>
+                            </label>
+                            {{ form.station|add_class:"form-select" }}
+                            <div class="error-text">{{ form.station.errors }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Badge Number <span class="required-star">*</span>
+                            </label>
+                            {{ form.badge_number|add_class:"form-control" }}
+                            <div class="error-text">{{ form.badge_number.errors }}</div>
+                        </div>
+
+                    </div>
+
+                    <div class="form-section-title mt-4">Login Credentials</div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Username <span class="required-star">*</span>
+                            </label>
+                            {{ form.username|add_class:"form-control" }}
+                            <div class="error-text">{{ form.username.errors }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Password <span class="required-star">*</span>
+                            </label>
+                            <div class="input-group">
+                                {{ form.password|add_class:"form-control" }}
+                                <button type="button" class="btn btn-outline-secondary"
+                                        onclick="togglePassword(this)">
+                                    Show
+                                </button>
+                            </div>
+                            <div class="error-text">{{ form.password.errors }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Confirm Password <span class="required-star">*</span>
+                            </label>
+                            <div class="input-group">
+                                {{ form.confirm_password|add_class:"form-control" }}
+                                <button type="button" class="btn btn-outline-secondary"
+                                        onclick="togglePassword(this)">
+                                    Show
+                                </button>
+                            </div>
+                            <div class="error-text">{{ form.confirm_password.errors }}</div>
+                        </div>
+
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            Register Officer
+                        </button>
+
+                        <a href="{% url 'view_officers' %}" class="btn btn-outline-secondary ms-3">
+                            Cancel
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(button) {
+    const input = button.parentElement.querySelector("input");
+    if (input.type === "password") {
+        input.type = "text";
+        button.innerText = "Hide";
+    } else {
+        input.type = "password";
+        button.innerText = "Show";
+    }
+}
+
+const officeSelect = document.getElementById("id_office");
+const districtSelect = document.getElementById("id_district");
+const divisionSelect = document.getElementById("id_division");
+const stationSelect = document.getElementById("id_station");
+const isOfficeUser = {{ is_office_user|yesno:"true,false" }};
+let allStations = [];
+const initialDistrict = districtSelect ? districtSelect.value : "";
+const initialDivision = divisionSelect ? divisionSelect.value : "";
+const initialStation = stationSelect ? stationSelect.value : "";
+
+function resetOptions(select, placeholder) {
+    select.innerHTML = "";
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = placeholder;
+    select.appendChild(opt);
+}
+
+function renderDistricts() {
+    const districtNames = [...new Set(allStations.map((s) => s.district).filter(Boolean))];
+    resetOptions(districtSelect, districtNames.length ? "Select district" : "No districts found");
+    districtNames.forEach((name) => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        districtSelect.appendChild(opt);
+    });
+    if (initialDistrict && districtNames.includes(initialDistrict)) {
+        districtSelect.value = initialDistrict;
+    }
+}
+
+function renderDivisions() {
+    const selectedDistrict = (districtSelect.value || "").trim().toLowerCase();
+    const divisionNames = selectedDistrict
+        ? [...new Set(
+            allStations
+                .filter((s) => (s.district || "").toLowerCase() === selectedDistrict)
+                .map((s) => s.division)
+                .filter(Boolean)
+        )]
+        : [];
+
+    resetOptions(divisionSelect, divisionNames.length ? "Select division" : (selectedDistrict ? "No divisions found" : "Select district first"));
+    divisionNames.forEach((name) => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        divisionSelect.appendChild(opt);
+    });
+    divisionSelect.disabled = !selectedDistrict;
+    if (initialDivision && divisionNames.includes(initialDivision)) {
+        divisionSelect.value = initialDivision;
+    }
+}
+
+function renderStations() {
+    const selectedDistrict = (districtSelect.value || "").trim().toLowerCase();
+    const selectedDivision = (divisionSelect.value || "").trim().toLowerCase();
+    const stations = (selectedDistrict && selectedDivision)
+        ? allStations.filter((s) =>
+            (s.district || "").toLowerCase() === selectedDistrict &&
+            (s.division || "").toLowerCase() === selectedDivision
+        )
+        : [];
+
+    resetOptions(
+        stationSelect,
+        stations.length ? "Select station" : (selectedDivision ? "No stations found" : "Select division first")
+    );
+    stations.forEach((station) => {
+        const opt = document.createElement("option");
+        opt.value = station.id;
+        opt.textContent = station.division ? `${station.name} (${station.division})` : station.name;
+        stationSelect.appendChild(opt);
+    });
+    stationSelect.disabled = !(selectedDistrict && selectedDivision);
+    if (initialStation && stations.some((s) => String(s.id) === String(initialStation))) {
+        stationSelect.value = initialStation;
+    }
+}
+
+async function fetchStationsForOffice(officeId) {
+    if (!officeId) {
+        resetOptions(districtSelect, "Select office first");
+        districtSelect.disabled = true;
+        resetOptions(divisionSelect, "Select district first");
+        divisionSelect.disabled = true;
+        resetOptions(stationSelect, "Select division first");
+        stationSelect.disabled = true;
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/offices/${officeId}/stations/`, {
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+        });
+        const data = await response.json();
+        if (data.status === "success") {
+            allStations = data.stations || [];
+            districtSelect.disabled = false;
+            renderDistricts();
+            renderDivisions();
+            renderStations();
+        } else {
+            allStations = [];
+            resetOptions(stationSelect, "Unable to load stations");
+            stationSelect.disabled = true;
+        }
+    } catch (error) {
+        allStations = [];
+        resetOptions(stationSelect, "Unable to load stations");
+        stationSelect.disabled = true;
+    }
+}
+
+if (officeSelect && districtSelect && divisionSelect && stationSelect) {
+    if (isOfficeUser) {
+        officeSelect.setAttribute("readonly", "readonly");
+        officeSelect.style.pointerEvents = "none";
+        officeSelect.style.backgroundColor = "#eef2f3";
+    }
+
+    fetchStationsForOffice(officeSelect.value);
+    officeSelect.addEventListener("change", () => {
+        districtSelect.value = "";
+        divisionSelect.value = "";
+        stationSelect.value = "";
+        fetchStationsForOffice(officeSelect.value);
+    });
+    districtSelect.addEventListener("change", () => {
+        divisionSelect.value = "";
+        stationSelect.value = "";
+        renderDivisions();
+        renderStations();
+    });
+    divisionSelect.addEventListener("change", () => {
+        stationSelect.value = "";
+        renderStations();
+    });
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Section{% endblock %}
+
+{% block content %}
+<style>
+.admin-hero {
+    background:
+        radial-gradient(circle at 85% 20%, rgba(126, 240, 210, 0.2), transparent 35%),
+        linear-gradient(140deg, #0b3d2e, #145a46 52%, #0f4c81);
+    color: #fff;
+    border-radius: 20px;
+    padding: 24px 24px;
+    box-shadow: 0 18px 34px rgba(11, 61, 46, 0.22);
+    position: relative;
+    overflow: hidden;
+}
+.admin-hero h2,
+.admin-hero p {
+    color: #f3fff9 !important;
+}
+.admin-hero h2 {
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+.admin-hero .subtitle {
+    font-size: 0.95rem;
+}
+.metric-card {
+    border: 0;
+    border-radius: 16px;
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 28px rgba(15, 23, 42, 0.16);
+}
+.metric-card h4 {
+    color: #fff;
+    margin-bottom: 0;
+    font-weight: 700;
+}
+.metric-card .metric-label {
+    opacity: 0.92;
+    font-size: 0.88rem;
+}
+.metric-green { background: linear-gradient(135deg, #0f7a53, #1a9a6a); }
+.metric-blue { background: linear-gradient(135deg, #0f4c81, #1f6ec3); }
+.metric-red { background: linear-gradient(135deg, #8f1f2d, #c03244); }
+.metric-gold { background: linear-gradient(135deg, #9a6700, #c28a1a); }
+.quick-link {
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-weight: 600;
+    display: block;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+}
+.section-card {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+.section-card .card-header {
+    background: linear-gradient(135deg, #f6fbf8, #f2f8ff);
+    border-bottom: 1px solid #d8e3dd;
+    border-top-left-radius: 16px !important;
+    border-top-right-radius: 16px !important;
+    font-weight: 700;
+}
+</style>
+
+<div class="admin-hero mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <h2 class="mb-1">WildGuard Operations Center</h2>
+        <p class="mb-0 opacity-75 subtitle">System overview for wildlife monitoring and field response</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'offices:list' %}" class="btn btn-light fw-semibold">Office Management</a>
+        <a href="{% url 'analytics_dashboard' %}" class="btn btn-outline-light fw-semibold">Analytics</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card metric-card metric-green"><div class="card-body"><div class="metric-label">Users</div><h4>{{ total_users }}</h4></div></div></div>
+    <div class="col-md-3"><div class="card metric-card metric-gold"><div class="card-body"><div class="metric-label">Offices</div><h4>{{ total_offices }}</h4></div></div></div>
+    <div class="col-md-3"><div class="card metric-card metric-blue"><div class="card-body"><div class="metric-label">Officers</div><h4>{{ total_officers }}</h4></div></div></div>
+    <div class="col-md-3"><div class="card metric-card metric-red"><div class="card-body"><div class="metric-label">Detections</div><h4>{{ total_detections }}</h4></div></div></div>
+    <div class="col-md-3"><div class="card metric-card metric-gold"><div class="card-body"><div class="metric-label">Alerts</div><h4>{{ total_alerts }}</h4></div></div></div>
+    <div class="col-md-3"><div class="card metric-card metric-blue"><div class="card-body"><div class="metric-label">Complaints</div><h4>{{ total_complaints }}</h4></div></div></div>
+    <div class="col-md-3"><div class="card metric-card metric-red"><div class="card-body"><div class="metric-label">Pending Complaints</div><h4>{{ pending_complaints }}</h4></div></div></div>
+    <div class="col-md-3"><div class="card metric-card metric-green"><div class="card-body"><div class="metric-label">Cameras</div><h4>{{ active_cameras }}/{{ total_cameras }}</h4></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><a class="quick-link btn btn-success" href="{% url 'offices:list' %}"><i class="bi bi-building"></i> Office Directory</a></div>
+    <div class="col-md-3"><a class="quick-link btn btn-success" href="{% url 'add_office' %}"><i class="bi bi-building-add"></i> Add Office</a></div>
+    <div class="col-md-3"><a class="quick-link btn btn-success" href="{% url 'users_list' %}"><i class="bi bi-people"></i> User Management</a></div>
+    <div class="col-md-3"><a class="quick-link btn btn-success" href="{% url 'view_officers' %}"><i class="bi bi-person-badge"></i> Officer Management</a></div>
+    <div class="col-md-3"><a class="quick-link btn btn-success" href="{% url 'view_complaints' %}"><i class="bi bi-journal-text"></i> Complaint Desk</a></div>
+    <div class="col-md-3"><a class="quick-link btn btn-success" href="{% url 'view_detections' %}"><i class="bi bi-broadcast"></i> Detection Events</a></div>
+    <div class="col-md-3"><a class="quick-link btn btn-primary" href="{% url 'view_cameras' %}"><i class="bi bi-camera-video"></i> Camera Fleet</a></div>
+    <div class="col-md-3"><a class="quick-link btn btn-primary" href="{% url 'add_camera' %}"><i class="bi bi-plus-circle"></i> Add AI Camera</a></div>
+    <div class="col-md-3"><a class="quick-link btn btn-primary" href="{% url 'analytics_dashboard' %}"><i class="bi bi-graph-up"></i> Analytics</a></div>
+</div>
+
+<div class="card section-card mb-4">
+    <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span>Office Management Actions</span>
+        <a href="{% url 'offices:list' %}" class="btn btn-sm btn-outline-primary">Open Full Office List</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr><th>Office</th><th>Code</th><th>District</th><th>Contact</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for office in recent_offices %}
+                <tr>
+                    <td class="fw-semibold">{{ office.name }}</td>
+                    <td>{{ office.office_code|default:"-" }}</td>
+                    <td>{{ office.district|default:"-" }}</td>
+                    <td>{{ office.phone_number|default:"-" }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'offices:edit' office.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a href="{% url 'offices:delete' office.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center py-3">No offices available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card section-card mb-4">
+    <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span>AI Camera Monitor (Admin View)</span>
+        <a href="{% url 'view_cameras' %}" class="btn btn-sm btn-outline-primary">Open Camera Fleet</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr><th>Device</th><th>Location</th><th>Station</th><th>Status</th><th>Monitor</th></tr>
+            </thead>
+            <tbody>
+                {% for cam in monitor_cameras %}
+                <tr>
+                    <td>{{ cam.device_id }}</td>
+                    <td>{{ cam.location_name }}</td>
+                    <td>{{ cam.station.name|default:"-" }}</td>
+                    <td>
+                        {% if cam.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'camera_live' cam.id %}" class="btn btn-sm btn-outline-success">Live Monitor</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center py-3">No cameras configured yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card section-card">
+            <div class="card-header fw-semibold">Recent Detections</div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Time</th><th>Animal</th><th>Camera</th><th>Risk</th></tr></thead>
+                    <tbody>
+                        {% for d in recent_detections %}
+                        <tr>
+                            <td>{{ d.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>{{ d.label }}</td>
+                            <td>{{ d.camera.location_name }}</td>
+                            <td>
+                                {% if d.risk_level == "CRITICAL" %}
+                                    <span class="badge bg-danger">CRITICAL</span>
+                                {% elif d.risk_level == "HIGH" %}
+                                    <span class="badge bg-warning">HIGH</span>
+                                {% elif d.risk_level == "MEDIUM" %}
+                                    <span class="badge bg-info">MEDIUM</span>
+                                {% else %}
+                                    <span class="badge bg-success">LOW</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-3">No detection events</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card section-card">
+            <div class="card-header fw-semibold">Recent Complaints</div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Time</th><th>User</th><th>Priority</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for c in recent_complaints %}
+                        <tr>
+                            <td>{{ c.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>{{ c.user.username }}</td>
+                            <td><span class="badge bg-warning">{{ c.priority|upper }}</span></td>
+                            <td><span class="badge bg-primary">{{ c.status|upper }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-3">No complaints</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

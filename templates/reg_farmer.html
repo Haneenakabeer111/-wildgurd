@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Registered Farmers - WildGuard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h3 class="fw-bold mb-1">
+                🌾 Farmers - {{ station.name }}
+            </h3>
+            <small class="text-muted">
+                Total Farmers: {{ farmers|length }}
+            </small>
+        </div>
+
+        <a href="{% url 'officer_dashboard' %}" 
+           class="btn btn-outline-secondary">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Search Box -->
+    <div class="card shadow-sm border-0 rounded-4 mb-3">
+        <div class="card-body">
+            <input type="text" 
+                   id="searchInput" 
+                   class="form-control"
+                   placeholder="🔍 Search farmer by name, username or location...">
+        </div>
+    </div>
+
+    <!-- Farmers Table -->
+    <div class="card shadow border-0 rounded-4 overflow-hidden">
+
+        <!-- Table Header -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+
+                <thead style="background:linear-gradient(135deg,#1b5e20,#2e7d32); color:white;">
+                    <tr>
+                        <th class="ps-4">Farmer</th>
+                        <th>Username</th>
+                        <th>Phone</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="farmerTable">
+
+                    {% for farmer in farmers %}
+                    <tr>
+
+                        <!-- Farmer Info -->
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+
+                                <div class="avatar-circle me-3">
+                                    {{ farmer.user.username|slice:":1"|upper }}
+                                </div>
+
+                                <div>
+                                    <div class="fw-bold">
+                                        {{ farmer.user.first_name }} {{ farmer.user.last_name }}
+                                    </div>
+                                    <small class="text-muted">
+                                        ID: #{{ farmer.id }}
+                                    </small>
+                                </div>
+
+                            </div>
+                        </td>
+
+                        <!-- Username -->
+                        <td>{{ farmer.user.username }}</td>
+
+                        <!-- Phone -->
+                        <td>{{ farmer.phone_number|default:"-" }}</td>
+
+                        <!-- Location -->
+                        <td>
+                            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2">
+                                {{ farmer.location }}
+                            </span>
+                        </td>
+
+                        <!-- Status -->
+                        <td>
+                            {% if farmer.user.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <div style="font-size:40px;">🌾</div>
+                            <p class="mt-2 mb-0">
+                                No farmers registered in this station.
+                            </p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Styling -->
+<style>
+.avatar-circle{
+    width:40px;
+    height:40px;
+    background:#2e7d32;
+    color:white;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+}
+</style>
+
+<!-- Search Script -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const input = document.getElementById("searchInput");
+
+    input.addEventListener("keyup", function () {
+        let filter = this.value.toLowerCase();
+        let rows = document.querySelectorAll("#farmerTable tr");
+
+        rows.forEach(row => {
+            row.style.display = 
+                row.innerText.toLowerCase().includes(filter) ? "" : "none";
+        });
+    });
+});
+</script>
+
+{% endblock %}

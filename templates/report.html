@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+{% block title %}Emergency Wildlife Incident Report - WildGuard{% endblock %}
+{% block content %}
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+.gov-card{
+    border-radius:18px;
+    overflow:hidden;
+    border:2px solid #1b4332;
+}
+.gov-header{
+    background:#1b4332;
+    color:white;
+    padding:20px;
+    text-align:center;
+}
+.gov-body{
+    padding:30px;
+    background:#f8f9fa;
+}
+.section-title{
+    font-weight:700;
+    color:#1b4332;
+    border-bottom:2px solid #40916c;
+    padding-bottom:5px;
+    margin-bottom:15px;
+}
+.btn-secure{
+    background:#1b4332;
+    color:white;
+    font-weight:600;
+    border:none;
+}
+.btn-secure:hover{background:#16352a;}
+#map{height:300px;border-radius:12px;margin-top:10px;}
+.toast-container{position:fixed;top:20px;right:20px;z-index:9999;}
+</style>
+
+<div class="row justify-content-center">
+<div class="col-lg-9">
+
+<div class="card shadow-lg gov-card">
+
+<div class="gov-header">
+    <h4>🚨 Wildlife Emergency Incident Reporting System</h4>
+    <small>WildGuard Government Secure Network</small>
+</div>
+
+<div class="gov-body">
+
+<form method="post" enctype="multipart/form-data" id="reportForm">
+{% csrf_token %}
+
+<!-- Incident Metadata -->
+<div class="section-title">Incident Metadata</div>
+
+<div class="row mb-3">
+<div class="col-md-4">
+<label class="form-label">Incident ID</label>
+<input type="text" class="form-control"
+id="incidentID" readonly>
+</div>
+
+<div class="col-md-4">
+<label class="form-label">Timestamp</label>
+<input type="text" class="form-control"
+id="timestamp" readonly>
+</div>
+
+<div class="col-md-4">
+<label class="form-label">Threat Level</label>
+<select class="form-select" name="threat_level" required>
+<option value="">Select</option>
+<option value="low">🟢 Low</option>
+<option value="medium">🟡 Medium</option>
+<option value="high">🟠 High</option>
+<option value="critical">🔴 Critical</option>
+</select>
+</div>
+</div>
+
+<!-- Animal Details -->
+<div class="section-title">Animal Details</div>
+<div class="mb-3">
+<label class="form-label">Animal Type</label>
+{{ form.label }}
+</div>
+
+<div class="mb-3">
+<label class="form-label">Additional Notes</label>
+{{ form.notes }}
+</div>
+
+<!-- Location -->
+<div class="section-title">Location Intelligence</div>
+
+<div class="mb-3">
+<label class="form-label">Coordinates</label>
+{{ form.location }}
+
+<button type="button"
+class="btn btn-outline-success btn-sm mt-2"
+onclick="getLocation()">
+📍 Secure GPS Lock
+</button>
+
+<div id="map"></div>
+<small id="accuracyInfo" class="text-muted"></small>
+</div>
+
+<!-- Evidence -->
+<div class="section-title">Evidence Upload</div>
+
+<div class="mb-3">
+<label class="form-label">Upload Images / Videos</label>
+<input type="file"
+name="image"
+class="form-control"
+accept="image/*,video/*"
+multiple
+onchange="previewFiles(event)">
+</div>
+
+<div id="previewContainer" class="row"></div>
+
+<!-- Emergency -->
+<div class="section-title">Emergency Control</div>
+
+<div class="form-check form-switch mb-4">
+<input class="form-check-input"
+type="checkbox"
+name="emergency_mode"
+id="emergencySwitch">
+<label class="form-check-label fw-bold text-danger"
+for="emergencySwitch">
+Activate Emergency Priority Dispatch
+</label>
+</div>
+
+<button type="submit"
+id="submitBtn"
+class="btn btn-secure w-100 py-2">
+Submit Secure Report
+</button>
+
+</form>
+
+</div>
+</div>
+</div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+
+// Incident ID
+document.getElementById("incidentID").value =
+"WG-" + Date.now();
+
+// Timestamp
+document.getElementById("timestamp").value =
+new Date().toLocaleString();
+
+// Bootstrap styling auto
+document.querySelectorAll('input,select,textarea').forEach(el=>{
+if(!el.classList.contains('form-control') &&
+   el.type!=='checkbox' &&
+   el.type!=='radio'){
+   el.classList.add(
+   el.tagName==='SELECT'?'form-select':'form-control'
+   );
+}
+});
+
+// Map Init
+var map = L.map('map').setView([20.5937,78.9629],5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+attribution:'© OpenStreetMap'
+}).addTo(map);
+
+var marker;
+
+map.on('click',function(e){
+var lat=e.latlng.lat.toFixed(5);
+var lng=e.latlng.lng.toFixed(5);
+
+if(marker){marker.setLatLng(e.latlng);}
+else{marker=L.marker(e.latlng,{draggable:true}).addTo(map);}
+
+document.querySelector('[name="location"]').value=
+lat+","+lng;
+
+marker.on('dragend',function(ev){
+var pos=ev.target.getLatLng();
+document.querySelector('[name="location"]').value=
+pos.lat.toFixed(5)+","+pos.lng.toFixed(5);
+});
+});
+
+// Submit
+document.getElementById("reportForm").addEventListener("submit",function(){
+let btn=document.getElementById("submitBtn");
+btn.disabled=true;
+btn.innerHTML='<span class="spinner-border spinner-border-sm me-2"></span>Encrypting & Sending...';
+showToast("Secure report transmitted successfully.","success");
+});
+
+});
+
+// GPS Lock
+function getLocation(){
+if(navigator.geolocation){
+navigator.geolocation.getCurrentPosition(function(pos){
+let lat=pos.coords.latitude.toFixed(5);
+let lon=pos.coords.longitude.toFixed(5);
+document.querySelector('[name="location"]').value=
+lat+","+lon;
+document.getElementById("accuracyInfo").innerHTML=
+"Accuracy: "+pos.coords.accuracy+" meters";
+showToast("Secure GPS lock acquired.","success");
+});
+}
+}
+
+// File Preview
+function previewFiles(event){
+let container=document.getElementById("previewContainer");
+container.innerHTML="";
+Array.from(event.target.files).forEach(file=>{
+let col=document.createElement("div");
+col.className="col-md-3 mb-3";
+let card=document.createElement("div");
+card.className="card shadow-sm";
+
+if(file.type.startsWith("image")){
+let img=document.createElement("img");
+img.src=URL.createObjectURL(file);
+img.className="img-fluid";
+card.appendChild(img);
+}
+col.appendChild(card);
+container.appendChild(col);
+});
+}
+
+// Toast
+function showToast(message,type){
+let toast=document.createElement("div");
+toast.className="toast align-items-center text-white bg-success show mb-2";
+toast.innerHTML=
+'<div class="d-flex"><div class="toast-body">'+
+message+
+'</div></div>';
+document.getElementById("toastContainer").appendChild(toast);
+setTimeout(()=>toast.remove(),4000);
+}
+</script>
+
+{% endblock %}

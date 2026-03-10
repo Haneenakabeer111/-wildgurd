@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Live Map{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">Live Camera and Zone Map</h3>
+<div id="live-map" style="height: 520px;" class="rounded border"></div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const map = L.map("live-map").setView([11.0, 77.0], 8);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "OpenStreetMap",
+}).addTo(map);
+{% for c in cameras %}
+{% if c.latitude and c.longitude %}
+L.marker([{{ c.latitude }}, {{ c.longitude }}]).addTo(map).bindPopup("{{ c.location_name|default:c.device_id|escapejs }}");
+{% endif %}
+{% endfor %}
+</script>
+{% endblock %}

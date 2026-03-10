@@ -1,0 +1,505 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}WildGuard{% endblock %}</title>
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+
+<style>
+
+/* =========================
+   GLOBAL DESIGN SYSTEM
+========================= */
+:root {
+    --wg-primary: #0b3d2e;
+    --wg-primary-2: #145a46;
+    --wg-accent: #1f7a5a;
+    --wg-info: #0f4c81;
+    --wg-danger: #a31621;
+    --wg-danger-2: #d62839;
+    --wg-warning: #9a6700;
+    --wg-warning-2: #cf8f00;
+    --wg-success: #147d57;
+    --wg-success-2: #1d9b6d;
+    --wg-bg-a: #e8f1ed;
+    --wg-bg-b: #f4f8f6;
+    --wg-text: #12212f;
+    --wg-muted: #526273;
+    --wg-heading: #2e8b6c;
+    --wg-card: rgba(255, 255, 255, 0.95);
+    --wg-border: #cfdcd5;
+    --wg-shadow: 0 12px 35px rgba(9, 30, 22, 0.12);
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background:
+        radial-gradient(circle at 10% 10%, rgba(31, 122, 90, 0.08), transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(15, 76, 129, 0.08), transparent 40%),
+        linear-gradient(135deg, var(--wg-bg-a), var(--wg-bg-b)) !important;
+    position: relative;
+    overflow-x: hidden;
+    color: var(--wg-text);
+}
+
+/* Soft animated background glow */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    width: 450px;
+    height: 450px;
+    border-radius: 50%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+body::before {
+    top: -150px;
+    left: -150px;
+    background: radial-gradient(circle, rgba(27, 67, 50, 0.2), transparent 70%);
+}
+
+body::after {
+    bottom: -150px;
+    right: -150px;
+    background: radial-gradient(circle, rgba(64, 145, 108, 0.18), transparent 70%);
+}
+
+/* Page Wrapper */
+.page-wrapper {
+    padding-top: 30px;
+    padding-bottom: 40px;
+    position: relative;
+    z-index: 1;
+}
+
+/* =========================
+   MAIN CONTENT CONTAINER
+========================= */
+
+.main-container {
+    background: var(--wg-card);
+    backdrop-filter: blur(18px);
+    border-radius: 22px;
+    border: 1px solid var(--wg-border);
+    padding: 34px;
+    box-shadow: var(--wg-shadow);
+    transition: all 0.25s ease;
+}
+
+/* =========================
+   ALERTS
+========================= */
+
+.alert {
+    border-radius: 16px;
+    font-weight: 500;
+    border: none;
+    padding: 14px 18px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    display: flex;
+    align-items: center;
+}
+
+.alert i {
+    font-size: 18px;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #d4edda, #c3f7d4);
+    color: #0f5132;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #f8d7da, #ffd6d9);
+    color: #842029;
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #fff3cd, #ffe9a8);
+    color: #664d03;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #cfe2ff, #d9ecff);
+    color: #084298;
+}
+
+/* =========================
+   LINKS & BUTTONS
+========================= */
+h1, h2, h3, h4, h5 {
+    letter-spacing: 0.2px;
+    color: var(--wg-heading) !important;
+}
+h1, h2 {
+    font-weight: 700;
+}
+
+.text-muted, .form-text {
+    color: var(--wg-muted) !important;
+}
+
+a {
+    text-decoration: none;
+}
+
+a:hover {
+    opacity: 0.9;
+}
+
+.btn {
+    border-radius: 12px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn-primary,
+.btn-success {
+    background: linear-gradient(135deg, var(--wg-primary), var(--wg-primary-2));
+    border: none;
+    color: #f8fffc;
+}
+
+.btn-primary:hover,
+.btn-success:hover {
+    filter: brightness(1.05);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, var(--wg-danger), var(--wg-danger-2));
+    border: none;
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, var(--wg-warning), var(--wg-warning-2));
+    border: none;
+    color: #fff;
+}
+
+.btn-info {
+    background: linear-gradient(135deg, var(--wg-info), #2563eb);
+    border: none;
+    color: #fff;
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #516278, #364457);
+    border: none;
+}
+
+.btn-outline-secondary {
+    border-color: #94a3b8;
+    color: #334155;
+}
+
+.badge {
+    border-radius: 10px;
+    padding: 0.4rem 0.65rem;
+    font-weight: 600;
+}
+
+/* =========================
+   CARDS & TABLES
+========================= */
+.card {
+    border-radius: 16px;
+    border: 1px solid var(--wg-border);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.1);
+}
+
+.card-header {
+    border-top-left-radius: 16px !important;
+    border-top-right-radius: 16px !important;
+    font-weight: 700;
+    background: linear-gradient(135deg, #f6fbf8, #f2f8ff);
+    border-bottom: 1px solid var(--wg-border);
+}
+
+.table {
+    --bs-table-bg: transparent;
+}
+
+.table thead th {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #475569;
+    border-bottom-width: 1px;
+}
+
+.table tbody tr:hover {
+    background: rgba(31, 122, 90, 0.06);
+}
+
+.table-striped>tbody>tr:nth-of-type(odd)>* {
+    --bs-table-bg-type: rgba(15, 76, 129, 0.03);
+}
+
+/* =========================
+   FORMS
+========================= */
+.form-control,
+.form-select {
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    min-height: 42px;
+    box-shadow: none;
+    background: #fbfefd;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--wg-accent);
+    box-shadow: 0 0 0 0.2rem rgba(64, 145, 108, 0.15);
+}
+
+.form-label {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.main-container form .text-danger.small {
+    font-weight: 500;
+}
+
+.list-group-item {
+    border: 1px solid var(--wg-border);
+}
+
+.badge.bg-danger,
+.text-bg-danger {
+    background: linear-gradient(135deg, var(--wg-danger), var(--wg-danger-2)) !important;
+}
+
+.badge.bg-warning,
+.text-bg-warning {
+    background: linear-gradient(135deg, var(--wg-warning), var(--wg-warning-2)) !important;
+    color: #fff !important;
+}
+
+.badge.bg-success,
+.text-bg-success {
+    background: linear-gradient(135deg, var(--wg-success), var(--wg-success-2)) !important;
+}
+
+.badge.bg-info,
+.text-bg-info {
+    background: linear-gradient(135deg, var(--wg-info), #2563eb) !important;
+}
+
+.badge.bg-primary,
+.text-bg-primary {
+    background: linear-gradient(135deg, var(--wg-primary), var(--wg-primary-2)) !important;
+}
+
+.pagination .page-link {
+    color: var(--wg-primary);
+    border-radius: 10px;
+    border-color: var(--wg-border);
+}
+
+.pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, var(--wg-primary), var(--wg-primary-2));
+    border-color: var(--wg-primary);
+}
+
+.section-title {
+    font-weight: 700;
+    color: var(--wg-primary);
+    border-left: 4px solid var(--wg-accent);
+    padding-left: 10px;
+    margin-bottom: 1rem;
+}
+
+/* =========================
+   FOOTER DESIGN
+========================= */
+
+footer {
+    background:
+        radial-gradient(circle at 85% 20%, rgba(45, 212, 191, 0.14), transparent 35%),
+        linear-gradient(135deg, #07271d, #0e3a2d 45%, #154f43 100%);
+    color: #e8f8f3;
+    font-size: 14px;
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 -10px 26px rgba(8, 27, 21, 0.25);
+}
+
+footer::before {
+    content: "";
+    position: absolute;
+    top: -80px;
+    left: -80px;
+    width: 220px;
+    height: 220px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+}
+
+footer::after {
+    content: "";
+    position: absolute;
+    right: -90px;
+    bottom: -90px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: rgba(125, 240, 209, 0.1);
+}
+
+footer strong {
+    font-size: 20px;
+    color: #b9ffe7;
+    letter-spacing: 0.6px;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+footer .tagline {
+    opacity: 0.94;
+    margin-top: 8px;
+    color: #d8f3ea;
+    font-weight: 500;
+}
+
+footer .small {
+    opacity: 0.85;
+    margin-top: 8px;
+    color: #c0ddd5;
+    font-size: 13px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+    .main-container {
+        padding: 22px;
+        border-radius: 16px;
+    }
+}
+
+</style>
+
+{% block extra_css %}{% endblock %}
+
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- NAVBAR -->
+    {% include 'navbar.html' %}
+
+    {% if user.is_authenticated and user.is_superuser %}
+    <div class="container mt-3">
+        <div class="alert alert-info mb-0">
+            <i class="bi bi-shield-lock-fill me-2"></i>
+            Administrative Session Active.
+            <a href="{% url 'admin_section' %}" class="ms-2 fw-semibold">Open Admin Section</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow-1 page-wrapper">
+        <div class="container">
+
+            <div class="main-container">
+
+                <!-- Django Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                            
+                            {% if message.tags == "success" %}
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            {% elif message.tags == "error" or message.tags == "danger" %}
+                                <i class="bi bi-x-circle-fill text-danger me-2"></i>
+                            {% elif message.tags == "warning" %}
+                                <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+                            {% else %}
+                                <i class="bi bi-info-circle-fill text-info me-2"></i>
+                            {% endif %}
+
+                            {{ message }}
+
+                            <button type="button"
+                                    class="btn-close ms-auto"
+                                    data-bs-dismiss="alert">
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% block content %}
+                {% endblock %}
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="py-4 mt-auto text-center">
+        <div class="container position-relative">
+            <strong>
+                <i class="bi bi-tree-fill"></i> WildGuard
+            </strong>
+
+            <div class="tagline">
+                AI-Powered Wildlife Monitoring & Intelligent Threat Detection
+            </div>
+
+            <div class="small">
+                © {% now "Y" %} Forest Department  
+                | Securing Wildlife Through Smart Surveillance
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Password Toggle Script -->
+    <script>
+    function togglePassword(icon) {
+        const input = icon.parentElement.querySelector("input");
+        if (input.type === "password") {
+            input.type = "text";
+            icon.textContent = "🙈";
+        } else {
+            input.type = "password";
+            icon.textContent = "👁";
+        }
+    }
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

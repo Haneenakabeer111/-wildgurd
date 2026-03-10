@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Complaint Management{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold">
+            🚨 Complaint Management
+        </h3>
+    </div>
+
+    <hr>
+
+    <!-- 🔎 SEARCH + FILTER -->
+    <form method="get" class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <input type="text"
+                   name="search"
+                   value="{{ request.GET.search }}"
+                   class="form-control"
+                   placeholder="Search username or message">
+        </div>
+
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="">All Status</option>
+                <option value="pending"
+                    {% if request.GET.status == "pending" %}selected{% endif %}>
+                    Pending
+                </option>
+                <option value="resolved"
+                    {% if request.GET.status == "resolved" %}selected{% endif %}>
+                    Resolved
+                </option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">
+                🔍 Filter
+            </button>
+        </div>
+
+        <div class="col-md-2">
+            <a href="{% url 'complaint_list' %}" class="btn btn-outline-secondary w-100">
+                Reset
+            </a>
+        </div>
+
+    </form>
+
+    <!-- 📋 TABLE -->
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-body p-0 table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>User</th>
+                        <th>Message</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for complaint in complaints %}
+                    <tr>
+
+                        <!-- USER -->
+                        <td>
+                            <div class="fw-semibold">
+                                {{ complaint.user.username }}
+                            </div>
+                        </td>
+
+                        <!-- MESSAGE -->
+                        <td style="max-width:250px;">
+                            {{ complaint.message|truncatechars:60 }}
+                        </td>
+
+                        <!-- PRIORITY -->
+                        <td>
+                            {% if complaint.priority == "High" %}
+                                <span class="badge bg-danger">High</span>
+                            {% elif complaint.priority == "Medium" %}
+                                <span class="badge bg-warning text-dark">Medium</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Low</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- STATUS -->
+                        <td>
+                            {% if complaint.is_resolved %}
+                                <span class="badge bg-success rounded-pill">
+                                    Resolved
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger rounded-pill">
+                                    Pending
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- DATE -->
+                        <td class="text-muted small">
+                            {{ complaint.timestamp|date:"M d, Y" }}<br>
+                            {{ complaint.timestamp|date:"h:i A" }}
+                        </td>
+
+                        <!-- ACTIONS -->
+                        <td class="text-center">
+
+                            <a href="{% url 'assign_officer' complaint.id %}"
+                               class="btn btn-sm btn-outline-primary me-1">
+                               👤 Assign
+                            </a>
+
+                            {% if not complaint.is_resolved %}
+                            <a href="{% url 'mark_resolved' complaint.id %}"
+                               class="btn btn-sm btn-outline-success">
+                               ✅ Resolve
+                            </a>
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            No complaints found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

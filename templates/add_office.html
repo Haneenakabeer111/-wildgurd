@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}Office Registration | Wildlife Detection System{% endblock %}
+
+{% block content %}
+
+<style>
+    .gov-card {
+        background: #ffffff;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+    }
+
+    .gov-header {
+        background-color: #1b4332;
+        color: white;
+        padding: 18px 24px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+    }
+
+    .gov-header h4 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 20px;
+    }
+
+    .section-title {
+        font-weight: 600;
+        color: #1b4332;
+        border-bottom: 2px solid #dee2e6;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+        font-size: 16px;
+    }
+
+    .section-block {
+        background: #f8fbfa;
+        border: 1px solid #e2ece8;
+        border-radius: 8px;
+        padding: 16px 14px 4px;
+        margin-bottom: 16px;
+    }
+
+    .section-note {
+        font-size: 12px;
+        color: #5c6b63;
+        margin-top: -8px;
+        margin-bottom: 12px;
+    }
+
+    .form-label {
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+    .form-control,
+    .form-select {
+        height: 44px;
+        border-radius: 6px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #1b4332;
+        box-shadow: 0 0 0 0.15rem rgba(27,67,50,0.25);
+    }
+
+    .submit-btn {
+        background-color: #1b4332;
+        border: none;
+        height: 45px;
+        font-weight: 600;
+        border-radius: 6px;
+    }
+
+    .submit-btn:hover {
+        background-color: #163a2a;
+    }
+
+    .required-star {
+        color: red;
+        font-size: 14px;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="gov-card shadow-sm">
+
+                <div class="gov-header">
+                    <h4>
+                        <i class="bi bi-building me-2"></i>
+                        Office Registration
+                    </h4>
+                    <small>Wildlife Detection & Monitoring System</small>
+                </div>
+
+                <div class="p-4">
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <form method="POST" novalidate>
+                        {% csrf_token %}
+
+                        <div class="section-title">Account Credentials</div>
+                        <div class="section-block">
+                            <div class="section-note">Create the login used by this office account.</div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Username <span class="required-star">*</span></label>
+                                    {{ form.username|add_class:"form-control"|attr:"placeholder:Username" }}
+                                    <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Password <span class="required-star">*</span></label>
+                                    {{ form.password|add_class:"form-control"|attr:"placeholder:Strong Password" }}
+                                    <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-title">Jurisdiction Mapping</div>
+                        <div class="section-block">
+                            <div class="section-note">Select district first. Station list will be filtered automatically.</div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">District <span class="required-star">*</span></label>
+                                    {{ form.district|add_class:"form-select" }}
+                                    <div class="text-danger small mt-1">{{ form.district.errors.0 }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Division <span class="required-star">*</span></label>
+                                    {{ form.division|add_class:"form-select" }}
+                                    <div class="text-danger small mt-1">{{ form.division.errors.0 }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Primary Station</label>
+                                    {{ form.station|add_class:"form-select" }}
+                                    {% if form.station.help_text %}
+                                    <div class="form-text">{{ form.station.help_text }}</div>
+                                    {% endif %}
+                                    <div class="text-danger small mt-1">{{ form.station.errors.0 }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Office Name <span class="required-star">*</span></label>
+                                    {{ form.name|add_class:"form-control"|attr:"placeholder:Forest Division Office" }}
+                                    <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-title">Contact & Identity</div>
+                        <div class="section-block">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Office Code <span class="required-star">*</span></label>
+                                    {{ form.office_code|add_class:"form-control"|attr:"placeholder:OFF-001" }}
+                                    <div class="text-danger small mt-1">{{ form.office_code.errors.0 }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Phone Number <span class="required-star">*</span></label>
+                                    {{ form.phone_number|add_class:"form-control"|attr:"placeholder:9876543210" }}
+                                    <div class="text-danger small mt-1">{{ form.phone_number.errors.0 }}</div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label">Official Email <span class="required-star">*</span></label>
+                                {{ form.email|add_class:"form-control"|attr:"placeholder:office@forest.gov.in" }}
+                                <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn submit-btn text-white">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Register Office
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{{ station_catalog|json_script:"station-catalog-data" }}
+<script>
+(() => {
+    const districtEl = document.getElementById("id_district");
+    const divisionEl = document.getElementById("id_division");
+    const stationEl = document.getElementById("id_station");
+    const catalogNode = document.getElementById("station-catalog-data");
+    if (!districtEl || !divisionEl || !stationEl || !catalogNode) return;
+
+    const catalog = JSON.parse(catalogNode.textContent || "[]");
+    let currentDivision = divisionEl.value;
+    let currentStation = stationEl.value;
+
+    function setPlaceholder(select, text) {
+        select.innerHTML = "";
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = text;
+        select.appendChild(opt);
+    }
+
+    function renderDivisions() {
+        const district = (districtEl.value || "").trim().toLowerCase();
+        if (!district) {
+            setPlaceholder(divisionEl, "Select district first");
+            divisionEl.disabled = true;
+            setPlaceholder(stationEl, "Select district first");
+            stationEl.disabled = true;
+            return;
+        }
+
+        const divisionNames = [...new Set(
+            catalog
+                .filter((item) => (item["division__district__name"] || "").toLowerCase() === district)
+                .map((item) => item["division__name"])
+        )];
+
+        setPlaceholder(divisionEl, divisionNames.length ? "Select division" : "No divisions found");
+        divisionNames.forEach((name) => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            divisionEl.appendChild(opt);
+        });
+        divisionEl.disabled = false;
+        if (currentDivision && divisionNames.includes(currentDivision)) {
+            divisionEl.value = currentDivision;
+        }
+    }
+
+    function renderStations() {
+        const district = (districtEl.value || "").trim().toLowerCase();
+        const division = (divisionEl.value || "").trim().toLowerCase();
+        const candidates = (district && division)
+            ? catalog.filter((item) =>
+                (item["division__district__name"] || "").toLowerCase() === district &&
+                (item["division__name"] || "").toLowerCase() === division
+            )
+            : [];
+
+        setPlaceholder(
+            stationEl,
+            candidates.length ? "Select station" : (division ? "No stations found" : "Select division first")
+        );
+
+        candidates.forEach((item) => {
+            const opt = document.createElement("option");
+            opt.value = item.id;
+            opt.textContent = `${item.name} (${item["division__name"]})`;
+            stationEl.appendChild(opt);
+        });
+
+        stationEl.disabled = !(district && division);
+        if (currentStation && candidates.some((item) => String(item.id) === String(currentStation))) {
+            stationEl.value = currentStation;
+        }
+    }
+
+    districtEl.addEventListener("change", () => {
+        currentDivision = "";
+        currentStation = "";
+        renderDivisions();
+        renderStations();
+    });
+    divisionEl.addEventListener("change", () => {
+        currentDivision = divisionEl.value || "";
+        currentStation = "";
+        renderStations();
+    });
+    renderDivisions();
+    renderStations();
+})();
+</script>
+
+{% endblock %}

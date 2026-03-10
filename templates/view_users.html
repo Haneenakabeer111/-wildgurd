@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users - WildGuard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-success">👥 User Management</h2>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4 py-3">User</th>
+                            <th class="py-3">Role</th>
+                            <th class="py-3">Contact</th>
+                            <th class="py-3">Location</th>
+                            <th class="py-3">Joined</th>
+                            <th class="text-end pe-4 py-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for profile in users %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle bg-success text-white me-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 40px; height: 40px; font-weight: bold;">
+                                        {{ profile.user.username.0|upper }}
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0 fw-semibold">{{ profile.user.username }}</h6>
+                                        <small class="text-muted">{{ profile.user.email }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill 
+                                    {% if profile.role == 'officer' %}bg-primary
+                                    {% elif profile.role == 'farmer' %}bg-warning text-dark
+                                    {% elif profile.role == 'office' %}bg-info text-dark
+                                    {% elif profile.role == 'admin' %}bg-danger
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ profile.get_role_display|default:profile.role|title }}
+                                </span>
+                            </td>
+                            <td>
+                                {{ profile.phone_number|default:"-" }}
+                            </td>
+                            <td>
+                                {{ profile.location|default:"-" }}
+                            </td>
+                            <td>
+                                {{ profile.user.date_joined|date:"M d, Y" }}
+                            </td>
+                            <td class="text-end pe-4">
+                                {% if request.user != profile.user %}
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-danger" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#deleteModal{{ profile.user.id }}">
+                                    🗑️ Delete
+                                </button>
+
+                                <!-- Delete Modal -->
+                                <div class="modal fade" id="deleteModal{{ profile.user.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Confirm Deletion</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body text-start">
+                                                <p class="mb-2">
+                                                    Are you sure you want to permanently delete user
+                                                    <strong>{{ profile.user.username }}</strong>?
+                                                </p>
+                                                <p class="mb-0 text-danger fw-semibold">
+                                                    This action cannot be undone.
+                                                </p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <form method="post" action="{% url 'delete_user' profile.user.id %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-danger">Delete User Permanently</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                No users found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

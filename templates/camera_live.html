@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Live Feed - {{ camera.location_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div id="danger-alert-banner" class="alert alert-danger d-none" role="alert">
+        <strong>Danger Alert:</strong> Dangerous animal detected nearby.
+    </div>
+    <div class="row">
+        <!-- Video Feed Column -->
+        <div class="col-lg-9">
+            <div class="card shadow-lg border-0 overflow-hidden">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-camera-video-fill text-danger me-2"></i>
+                        {{ camera.location_name }}
+                    </h5>
+                    <span class="badge bg-danger animate-pulse">LIVE</span>
+                </div>
+                <div class="card-body p-0 bg-black text-center position-relative">
+                    <!-- Loading Spinner (Hidden when image loads) -->
+                    <div id="feed-loading" class="position-absolute top-50 start-50 translate-middle text-white" style="z-index: 2;">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Connecting to feed...</p>
+                    </div>
+                    
+                    <!-- Live Stream Image -->
+                    <img src="{% url 'video_feed_camera' camera.id %}?ai=1" 
+                         id="live-feed-image"
+                         class="img-fluid position-relative" 
+                         style="width: 100%; height: 75vh; object-fit: contain; z-index: 1;"
+                         alt="Live Camera Feed"
+                         onload="(function(){const loader=document.getElementById('feed-loading'); if(loader){loader.style.display='none';}})()"
+                         onerror="(function(el){const loader=document.getElementById('feed-loading'); if(loader){loader.style.display='none';} el.style.display='none'; el.parentElement.innerHTML='<div class=\'text-white p-5\'><h5><i class=\'bi bi-exclamation-circle\'></i> Feed Unavailable</h5><p>Check camera connection or URL.</p></div>';})(this)">
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls & Info Column -->
+        <div class="col-lg-3">
+            <!-- Actions Card -->
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if detection_active %}
+                        <a href="{% url 'stop_detection' %}" class="btn btn-secondary" id="stop-detection-btn">
+                            <i class="bi bi-pause-circle me-2"></i> Stop AI Detection
+                        </a>
+                        {% else %}
+                        <a href="{% url 'start_detection' %}" class="btn btn-success" id="start-detection-btn">
+                            <i class="bi bi-play-circle me-2"></i> Start AI Detection
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'send_alert' camera.id %}" class="btn btn-danger btn-lg">
+                            <i class="bi bi-bell-fill me-2"></i> Trigger Alert
+                        </a>
+                        <a href="{% url 'view_cameras' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i> Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Details Card -->
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-light fw-bold">
+                    Camera Details
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Device ID</span>
+                        <span class="font-monospace">{{ camera.device_id }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Status</span>
+                        {% if camera.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </li>
+                    <li class="list-group-item">
+                        <small class="text-muted d-block">Zone</small>
+                        {{ camera.zone.name|default:"-" }}
+                    </li>
+                    <li class="list-group-item">
+                        <small class="text-muted d-block">Station</small>
+                        {{ camera.station.name|default:"-" }}
+                    </li>
+                </ul>
+            </div>
+
+            <!-- AI Status -->
+            <div class="card shadow-sm border-0 bg-info bg-opacity-10">
+                <div class="card-body">
+                    {% if detection_active %}
+                        <h6 class="card-title text-success">
+                            <i class="bi bi-cpu-fill me-2"></i>AI Detection Active
+                        </h6>
+                        <p class="card-text small text-muted">
+                            Real-time object detection is running. Animals detected with high confidence will be highlighted in the video feed.
+                        </p>
+                    {% else %}
+                        <h6 class="card-title text-secondary">
+                            <i class="bi bi-cpu me-2"></i>AI Detection Inactive
+                        </h6>
+                        <p class="card-text small text-muted">
+                            Live feed is running without AI processing. Click "Start AI Detection" to enable alerts and highlights.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .animate-pulse {
+        animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+</style>
+<script>
+    setTimeout(function () {
+        const img = document.getElementById("live-feed-image");
+        const loader = document.getElementById("feed-loading");
+        if (!img || !loader) return;
+        if (!img.complete || img.naturalWidth === 0) {
+            loader.innerHTML = "<p class='mt-2 mb-0 text-warning'>Still connecting... check camera feed URL.</p>";
+        }
+    }, 8000);
+
+    // Poll pending alerts and trigger a local alarm for dangerous detections.
+    (function () {
+        const startBtn = document.getElementById("start-detection-btn");
+        const stopBtn = document.getElementById("stop-detection-btn");
+        const SUPPRESS_KEY = "danger_beep_suppress_until";
+        const SUPPRESS_MS = 15000;
+
+        function suppressBeepTemporarily() {
+            try {
+                localStorage.setItem(SUPPRESS_KEY, String(Date.now() + SUPPRESS_MS));
+            } catch (e) {
+                console.debug("Beep suppression unavailable", e);
+            }
+        }
+
+        if (startBtn) startBtn.addEventListener("click", suppressBeepTemporarily);
+        if (stopBtn) stopBtn.addEventListener("click", suppressBeepTemporarily);
+
+        function isBeepSuppressed() {
+            try {
+                const until = Number(localStorage.getItem(SUPPRESS_KEY) || "0");
+                return Number.isFinite(until) && Date.now() < until;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        const seenAlertIds = new Set();
+        const banner = document.getElementById("danger-alert-banner");
+
+        function playDangerBeep() {
+            if (isBeepSuppressed()) return;
+            try {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new Ctx();
+                const oscillator = ctx.createOscillator();
+                const gain = ctx.createGain();
+                oscillator.type = "square";
+                oscillator.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                oscillator.connect(gain);
+                gain.connect(ctx.destination);
+                oscillator.start();
+                oscillator.stop(ctx.currentTime + 0.35);
+            } catch (e) {
+                // Browser may block autoplay audio until user interaction.
+                console.debug("Danger audio blocked", e);
+            }
+        }
+
+        function showBanner(label, location) {
+            if (!banner) return;
+            banner.classList.remove("d-none");
+            banner.innerHTML = "<strong>Danger Alert:</strong> " + label + " detected at " + location + ".";
+            setTimeout(function () {
+                banner.classList.add("d-none");
+            }, 5000);
+        }
+
+        async function pollAlerts() {
+            try {
+                const response = await fetch(
+                    "{% url 'get_live_alerts' %}?camera_id={{ camera.id }}&recent_seconds=120",
+                    { credentials: "same-origin" }
+                );
+                if (!response.ok) return;
+                const payload = await response.json();
+                const alerts = payload.alerts || [];
+
+                for (const alert of alerts) {
+                    if (!alert || !alert.id || seenAlertIds.has(alert.id)) continue;
+                    seenAlertIds.add(alert.id);
+                    if (alert.is_dangerous || alert.play_sound) {
+                        playDangerBeep();
+                        showBanner(alert.label || "Dangerous animal", alert.location || "unknown location");
+                    }
+                }
+            } catch (e) {
+                console.debug("Alert polling failed", e);
+            }
+        }
+
+        setInterval(pollAlerts, 3000);
+        pollAlerts();
+    })();
+</script>
+{% endblock %}

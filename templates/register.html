@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Register | WildGuard{% endblock %}
+
+{% block content %}
+<style>
+.reg-wrap {
+    min-height: 88vh;
+    display: flex;
+    align-items: center;
+}
+.reg-card {
+    border: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 18px 42px rgba(8, 30, 22, 0.22);
+}
+.reg-side {
+    background:
+        radial-gradient(circle at 75% 20%, rgba(255, 214, 124, 0.28), transparent 36%),
+        linear-gradient(150deg, #0f4c81, #145a46 58%, #0b3d2e);
+    color: #e9fff7;
+    padding: 34px 30px;
+    height: 100%;
+}
+.reg-side h3, .reg-side p, .reg-side li {
+    color: #e9fff7;
+}
+.reg-main {
+    background: #fff;
+    padding: 34px 30px;
+}
+.section-title {
+    color: #145a46;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: 10px;
+}
+.section-box {
+    border: 1px solid #e8efec;
+    border-radius: 12px;
+    padding: 14px 14px 4px;
+    margin-bottom: 14px;
+    background: #fbfdfc;
+}
+.reg-main .form-control,
+.reg-main .form-select {
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+.reg-btn {
+    background: linear-gradient(135deg, #145a46, #0f4c81);
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-weight: 600;
+}
+</style>
+
+<div class="container reg-wrap">
+    <div class="row justify-content-center w-100">
+        <div class="col-xl-11 col-lg-11">
+            <div class="card reg-card">
+                <div class="row g-0">
+                    <div class="col-lg-4 d-none d-lg-block">
+                        <div class="reg-side">
+                            <h3 class="fw-bold mb-2"><i class="bi bi-person-plus-fill me-2"></i>Join WildGuard</h3>
+                            <p class="mb-4">Create your secure account for coordinated wildlife monitoring.</p>
+                            <ul class="mb-0">
+                                <li>Role-based dashboard access</li>
+                                <li>District to station mapped registration</li>
+                                <li>Faster alert routing to your area</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="reg-main">
+                            <h4 class="fw-bold mb-1">Create Account</h4>
+                            <p class="text-muted mb-4">Complete the form to register in the system.</p>
+
+                            <form method="post" novalidate>
+                                {% csrf_token %}
+
+                                {% if form.non_field_errors %}
+                                <div class="alert alert-danger py-2">
+                                    {{ form.non_field_errors.0 }}
+                                </div>
+                                {% endif %}
+
+                                <div class="section-title">Account</div>
+                                <div class="section-box">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-semibold">Username</label>
+                                            {{ form.username|add_class:"form-control"|attr:"placeholder:Choose username" }}
+                                            {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-semibold">Email</label>
+                                            {{ form.email|add_class:"form-control"|attr:"placeholder:name@example.com" }}
+                                            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-semibold">Password</label>
+                                            {{ form.password|add_class:"form-control"|attr:"placeholder:Create password" }}
+                                            {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-semibold">Confirm Password</label>
+                                            {{ form.confirm_password|add_class:"form-control"|attr:"placeholder:Re-enter password" }}
+                                            {% if form.confirm_password.errors %}<div class="text-danger small mt-1">{{ form.confirm_password.errors.0 }}</div>{% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="section-title">Field Mapping</div>
+                                <div class="section-box">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-semibold">Role</label>
+                                            {{ form.role|add_class:"form-select" }}
+                                            {% if form.role.errors %}<div class="text-danger small mt-1">{{ form.role.errors.0 }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-semibold">Phone Number</label>
+                                            {{ form.phone_number|add_class:"form-control"|attr:"placeholder:Enter phone number" }}
+                                            {% if form.phone_number.errors %}<div class="text-danger small mt-1">{{ form.phone_number.errors.0 }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-semibold">District</label>
+                                            {{ form.district|add_class:"form-select" }}
+                                            {% if form.district.errors %}<div class="text-danger small mt-1">{{ form.district.errors.0 }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-semibold">Division</label>
+                                            {{ form.division|add_class:"form-select" }}
+                                            {% if form.division.errors %}<div class="text-danger small mt-1">{{ form.division.errors.0 }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-semibold">Nearest Station</label>
+                                            {{ form.station|add_class:"form-select" }}
+                                            {% if form.station.help_text %}<div class="form-text">{{ form.station.help_text }}</div>{% endif %}
+                                            {% if form.station.errors %}<div class="text-danger small mt-1">{{ form.station.errors.0 }}</div>{% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn reg-btn w-100">
+                                    <i class="bi bi-check-circle me-1"></i> Create Account
+                                </button>
+                            </form>
+
+                            <div class="text-center mt-4">
+                                <small class="text-muted">Already have an account?</small>
+                                <a href="{% url 'login' %}" class="fw-semibold text-success"> Login</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ station_catalog|json_script:"register-station-catalog" }}
+<script>
+(() => {
+    const districtEl = document.getElementById("id_district");
+    const divisionEl = document.getElementById("id_division");
+    const stationEl = document.getElementById("id_station");
+    const catalogNode = document.getElementById("register-station-catalog");
+    if (!districtEl || !divisionEl || !stationEl || !catalogNode) return;
+
+    const catalog = JSON.parse(catalogNode.textContent || "[]");
+    const initialDivision = divisionEl.value;
+    const initialStation = stationEl.value;
+
+    function setPlaceholder(select, text) {
+        select.innerHTML = "";
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = text;
+        select.appendChild(opt);
+    }
+
+    function renderDivisions() {
+        const district = (districtEl.value || "").trim().toLowerCase();
+        if (!district) {
+            setPlaceholder(divisionEl, "Select district first");
+            divisionEl.disabled = true;
+            setPlaceholder(stationEl, "Select district first");
+            stationEl.disabled = true;
+            return;
+        }
+
+        const divisionNames = [...new Set(
+            catalog
+                .filter((item) => (item["division__district__name"] || "").toLowerCase() === district)
+                .map((item) => item["division__name"])
+        )];
+
+        setPlaceholder(divisionEl, divisionNames.length ? "Select division" : "No divisions found");
+        divisionNames.forEach((name) => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            divisionEl.appendChild(opt);
+        });
+        divisionEl.disabled = false;
+    }
+
+    function renderStations() {
+        const district = (districtEl.value || "").trim().toLowerCase();
+        const division = (divisionEl.value || "").trim().toLowerCase();
+        const candidates = (district && division)
+            ? catalog.filter((item) =>
+                (item["division__district__name"] || "").toLowerCase() === district &&
+                (item["division__name"] || "").toLowerCase() === division
+            )
+            : [];
+
+        setPlaceholder(stationEl, candidates.length ? "Select station" : (division ? "No stations found" : "Select division first"));
+
+        for (const item of candidates) {
+            const opt = document.createElement("option");
+            opt.value = item.id;
+            opt.textContent = `${item.name} (${item["division__name"]})`;
+            stationEl.appendChild(opt);
+        }
+
+        stationEl.disabled = !(district && division);
+        if (initialStation && candidates.some((item) => String(item.id) === String(initialStation))) {
+            stationEl.value = initialStation;
+        }
+    }
+
+    districtEl.addEventListener("change", () => {
+        divisionEl.value = "";
+        stationEl.value = "";
+        renderDivisions();
+        renderStations();
+    });
+    divisionEl.addEventListener("change", () => {
+        stationEl.value = "";
+        renderStations();
+    });
+    renderDivisions();
+    if (initialDivision) {
+        divisionEl.value = initialDivision;
+    }
+    renderStations();
+})();
+</script>
+{% endblock %}

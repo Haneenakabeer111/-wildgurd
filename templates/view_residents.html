@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Residents{% endblock %}
+
+{% block content %}
+<h3 class="mb-3">Registered Residents</h3>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Location</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for resident in residents %}
+                <tr>
+                    <td>{{ resident.user.username }}</td>
+                    <td>{{ resident.user.email|default:"-" }}</td>
+                    <td>{{ resident.phone_number|default:"-" }}</td>
+                    <td>{{ resident.location|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-4">No residents found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

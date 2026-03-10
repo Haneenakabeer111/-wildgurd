@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard | WildGuard{% endblock %}
+
+{% block content %}
+<style>
+.dash-hero {
+    background: linear-gradient(135deg, #0b3d2e, #145a46 55%, #0f4c81);
+    color: #fff;
+    border-radius: 18px;
+}
+.dash-hero h3,
+.dash-hero small {
+    color: #f3fff9 !important;
+}
+.dash-hero .btn {
+    border-radius: 10px;
+    font-weight: 600;
+}
+.dash-stat {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+}
+.dash-stat .icon-badge {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    color: #fff;
+}
+.bg-emerald { background: linear-gradient(135deg, #0f7a53, #1a9a6a); }
+.bg-crimson { background: linear-gradient(135deg, #8f1f2d, #c03244); }
+.bg-royal { background: linear-gradient(135deg, #0f4c81, #1f6ec3); }
+.bg-gold { background: linear-gradient(135deg, #9a6700, #c28a1a); }
+</style>
+
+<div class="container-fluid py-4">
+
+    <!-- ================= HEADER ================= -->
+    <div class="card dash-hero border-0 shadow-lg rounded-4 mb-4 overflow-hidden">
+        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+            <div>
+                <h3 class="fw-bold mb-1"><i class="bi bi-shield-check"></i> WildGuard Control Center</h3>
+                <small class="opacity-75">
+                    AI Wildlife Detection & Emergency Alert Management
+                </small>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'add_office' %}" class="btn btn-light btn-sm shadow-sm">
+                    <i class="bi bi-building-add"></i> Add Office
+                </a>
+                <a href="{% url 'add_animal' %}" class="btn btn-light btn-sm shadow-sm">
+                    <i class="bi bi-bounding-box"></i> Add Animal
+                </a>
+                <a href="{% url 'view_complaints' %}" class="btn btn-warning btn-sm shadow-sm">
+                    <i class="bi bi-journal-text"></i> Complaints
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ================= STATISTICS ================= -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card dash-stat rounded-4 text-center p-4 h-100">
+                <div class="icon-badge bg-emerald mx-auto mb-2"><i class="bi bi-people"></i></div>
+                <div class="text-muted small mt-2">Total Users</div>
+                <div class="fs-3 fw-bold text-success">
+                    {{ users.count|default:"0" }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card dash-stat rounded-4 text-center p-4 h-100">
+                <div class="icon-badge bg-crimson mx-auto mb-2"><i class="bi bi-exclamation-triangle"></i></div>
+                <div class="text-muted small mt-2">AI Detections</div>
+                <div class="fs-3 fw-bold text-danger">
+                    {{ total_detections|default:"0" }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card dash-stat rounded-4 text-center p-4 h-100">
+                <div class="icon-badge bg-royal mx-auto mb-2"><i class="bi bi-camera-video"></i></div>
+                <div class="text-muted small mt-2">Active Cameras</div>
+                <div class="fs-3 fw-bold text-primary">
+                    {{ cameras.count|default:"0" }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card dash-stat rounded-4 text-center p-4 h-100">
+                <div class="icon-badge bg-gold mx-auto mb-2"><i class="bi bi-building"></i></div>
+                <div class="text-muted small mt-2">Registered Offices</div>
+                <div class="fs-3 fw-bold text-warning">
+                    {{ offices.count|default:"0" }}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= USERS ================= -->
+    <div class="card shadow border-0 rounded-4 mb-4">
+        <div class="card-header fw-bold fs-5">
+            <i class="bi bi-people"></i> Registered Users
+        </div>
+        <div class="card-body table-responsive">
+
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Location</th>
+                        <th>Phone</th>
+                        <th>Joined</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for profile in users %}
+                    <tr>
+                        <td class="fw-semibold">
+                            {{ profile.user.username }}
+                        </td>
+
+                        <td>
+                            {% if profile.user.is_superuser %}
+                                <span class="badge bg-dark px-3">Admin</span>
+                            {% elif profile.role == 'officer' %}
+                                <span class="badge bg-success px-3">Officer</span>
+                            {% elif profile.role == 'office' %}
+                                <span class="badge bg-primary px-3">Office</span>
+                            {% elif profile.role == 'farmer' %}
+                                <span class="badge bg-warning text-dark px-3">Farmer</span>
+                            {% else %}
+                                <span class="badge bg-secondary px-3">Resident</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ profile.location|default:"-" }}</td>
+                        <td>{{ profile.phone_number|default:"-" }}</td>
+                        <td>{{ profile.user.date_joined|date:"M d, Y" }}</td>
+
+                        <td class="text-center">
+                            <a href="{% url 'delete_user' profile.user.id %}"
+                               class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                               onclick="return confirm('Delete this user permanently? This action cannot be undone.');">
+                               Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No users registered
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <!-- ================= OFFICES & ZONES ================= -->
+    <div class="row g-4 mb-4">
+
+        <!-- OFFICES -->
+        <div class="col-lg-6">
+            <div class="card shadow border-0 rounded-4 h-100">
+                <div class="card-header fw-bold fs-5">
+                    <i class="bi bi-building"></i> Registered Offices
+                </div>
+                <div class="card-body table-responsive">
+
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Office</th>
+                                <th>Location</th>
+                                <th>Contact</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for office in offices %}
+                            <tr>
+                                <td class="fw-semibold">{{ office.name }}</td>
+                                <td>{{ office.location }}</td>
+                                <td>{{ office.phone_number }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">
+                                    No offices added
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= CAMERAS ================= -->
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-header fw-bold fs-5">
+            <i class="bi bi-camera-video"></i> Camera Monitoring
+        </div>
+        <div class="card-body table-responsive">
+
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Device ID</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for camera in cameras %}
+                    <tr>
+                        <td class="fw-semibold">{{ camera.device_id }}</td>
+                        <td>{{ camera.location_name }}</td>
+                        <td>
+                            {% if camera.is_active %}
+                                <span class="badge bg-success px-3">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger px-3">Offline</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-4">
+                            No cameras registered
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

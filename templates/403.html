@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Access Denied - WildGuard{% endblock %}
+
+{% block content %}
+<div class="container d-flex flex-column justify-content-center align-items-center" style="min-height: 60vh;">
+    <div class="text-center">
+        <div class="display-1 fw-bold text-danger mb-3">
+            <i class="bi bi-shield-lock-fill"></i> 403
+        </div>
+        <h2 class="fw-bold mb-3">Access Restricted</h2>
+        <p class="lead text-muted mb-4" style="max-width: 500px;">
+            You do not have the necessary security clearance to access this resource. This attempt has been logged.
+        </p>
+        
+        <div class="d-flex gap-3 justify-content-center">
+            <a href="javascript:history.back()" class="btn btn-outline-secondary px-4">
+                <i class="bi bi-arrow-left me-2"></i> Go Back
+            </a>
+            
+            {% if user.is_authenticated %}
+                <a href="{% url 'login' %}" class="btn btn-primary px-4">
+                    <i class="bi bi-grid-fill me-2"></i> Return to Dashboard
+                </a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-primary px-4">
+                    <i class="bi bi-box-arrow-in-right me-2"></i> Login
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

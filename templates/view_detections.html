@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Detection Events{% endblock %}
+
+{% block content %}
+{% load auth_extras %}
+<style>
+.det-hero {
+    background: linear-gradient(135deg, #0b3d2e, #145a46 55%, #0f4c81);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 14px 28px rgba(11, 61, 46, 0.22);
+}
+.det-hero h4,
+.det-hero small {
+    color: #f3fff9 !important;
+}
+</style>
+<div class="container mt-3">
+    <div class="det-hero d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h4 class="mb-1">Wildlife Detection Events</h4>
+            <small>Auto-generated from AI pipeline. Dangerous detections are escalated and reported.</small>
+        </div>
+        <div class="d-flex gap-2">
+            {% if not user.is_superuser %}
+            <a href="{% url 'detect_animal' %}" class="btn btn-primary">Open Detection Center</a>
+            {% endif %}
+            {% if user|is_office %}
+            <a href="{% url 'office_section' %}" class="btn btn-light">Office Section</a>
+            {% elif user|is_officer %}
+            <a href="{% url 'officer_section' %}" class="btn btn-light">Officer Section</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm p-3 mb-3">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <input id="detSearch" class="form-control" placeholder="Search by animal or location">
+            </div>
+            <div class="col-md-3">
+                <select id="riskFilter" class="form-select">
+                    <option value="">All Risks</option>
+                    <option value="CRITICAL">Critical</option>
+                    <option value="HIGH">High</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="LOW">Low</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select id="statusFilter" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="escalated">Escalated</option>
+                    <option value="recorded">Recorded</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Animal</th>
+                        <th>Risk</th>
+                        <th>Confidence</th>
+                        <th>Location</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Image</th>
+                    </tr>
+                </thead>
+                <tbody id="detectionRows">
+                    {% for event in detections %}
+                    <tr
+                        data-risk="{{ event.risk_level|default:'LOW' }}"
+                        data-status="{% if event.is_action_taken %}escalated{% else %}recorded{% endif %}"
+                    >
+                        <td>#{{ event.id }}</td>
+                        <td class="fw-semibold">{{ event.label }}</td>
+                        <td>
+                            {% if event.risk_level == "CRITICAL" %}
+                            <span class="badge bg-danger">CRITICAL</span>
+                            {% elif event.risk_level == "HIGH" %}
+                            <span class="badge bg-warning text-dark">HIGH</span>
+                            {% elif event.risk_level == "MEDIUM" %}
+                            <span class="badge bg-info text-dark">MEDIUM</span>
+                            {% else %}
+                            <span class="badge bg-success">LOW</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ event.confidence|floatformat:1 }}%</td>
+                        <td>{{ event.camera.location_name|default:"Unknown" }}</td>
+                        <td>{{ event.created_at|date:"d M Y, h:i A" }}</td>
+                        <td>
+                            {% if event.is_action_taken %}
+                            <span class="badge bg-success">Escalated</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Recorded</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if event.image %}
+                            <a href="{{ event.image.url }}" target="_blank" class="btn btn-sm btn-outline-secondary">View</a>
+                            {% else %}
+                            <span class="text-muted small">No image</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">No detections available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+const detSearch = document.getElementById("detSearch");
+const riskFilter = document.getElementById("riskFilter");
+const statusFilter = document.getElementById("statusFilter");
+const rows = document.querySelectorAll("#detectionRows tr");
+
+function filterDetections() {
+    const search = (detSearch.value || "").toLowerCase();
+    const risk = riskFilter.value;
+    const status = statusFilter.value;
+
+    rows.forEach((row) => {
+        const text = row.textContent.toLowerCase();
+        const rowRisk = row.getAttribute("data-risk");
+        const rowStatus = row.getAttribute("data-status");
+        const okSearch = !search || text.includes(search);
+        const okRisk = !risk || rowRisk === risk;
+        const okStatus = !status || rowStatus === status;
+        row.style.display = okSearch && okRisk && okStatus ? "" : "none";
+    });
+}
+
+detSearch.addEventListener("input", filterDetections);
+riskFilter.addEventListener("change", filterDetections);
+statusFilter.addEventListener("change", filterDetections);
+</script>
+{% endblock %}

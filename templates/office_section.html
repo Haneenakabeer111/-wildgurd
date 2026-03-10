@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+
+{% block title %}Office | WildGuard{% endblock %}
+
+{% block content %}
+<style>
+.office-hero {
+    background: linear-gradient(130deg, #0f3d2e 0%, #15614d 58%, #1e4b74 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 14px 30px rgba(18, 61, 47, 0.22);
+}
+.office-hero p {
+    color: rgba(244, 252, 247, 0.92);
+}
+.kpi-card {
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(16, 30, 54, 0.08);
+}
+.section-card {
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(16, 30, 54, 0.08);
+}
+.section-card .card-header {
+    border-bottom: 1px solid #eef2f6;
+    background: #fff;
+    font-weight: 600;
+}
+.table thead th {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: #556070;
+    background: #f8fafc;
+}
+</style>
+
+<div class="container py-4">
+    <div class="office-hero mb-4 d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <div>
+            <h2 class="h4 mb-1">
+                <i class="bi bi-bank2 me-2"></i>Office Operations Center
+            </h2>
+            <p class="mb-1">
+                {% if office %}
+                {{ office.name }}{% if office_scope %} | Scope: {{ office_scope }}{% endif %}
+                {% else %}
+                Office profile not linked to this user.
+                {% endif %}
+            </p>
+            <small class="d-block opacity-75">
+                Monitor officers, cameras, detections, alerts, and complaints from one page.
+            </small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'add_officer' %}" class="btn btn-warning">
+                <i class="bi bi-person-plus me-1"></i>Add Officer
+            </a>
+            <a href="{% url 'view_officers' %}" class="btn btn-outline-light">
+                <i class="bi bi-person-badge me-1"></i>Officer List
+            </a>
+            <a href="{% url 'alerts_live' %}" class="btn btn-outline-light">
+                <i class="bi bi-broadcast me-1"></i>Live Alerts
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card kpi-card h-100">
+                <div class="card-body">
+                    <small class="text-muted d-block mb-1">Officers</small>
+                    <h4 class="mb-1">{{ officer_count }}</h4>
+                    <small class="text-success">On Duty: {{ on_duty_officer_count }}</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card kpi-card h-100">
+                <div class="card-body">
+                    <small class="text-muted d-block mb-1">Cameras</small>
+                    <h4 class="mb-1">{{ camera_count }}</h4>
+                    <small class="text-primary">Active: {{ active_camera_count }}</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card kpi-card h-100">
+                <div class="card-body">
+                    <small class="text-muted d-block mb-1">Detections</small>
+                    <h4 class="mb-1">{{ detection_count }}</h4>
+                    <small class="text-danger">Critical: {{ critical_detection_count }}</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card kpi-card h-100">
+                <div class="card-body">
+                    <small class="text-muted d-block mb-1">High Risk</small>
+                    <h4 class="mb-1">{{ high_detection_count }}</h4>
+                    <small class="text-warning">Needs attention</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card kpi-card h-100">
+                <div class="card-body">
+                    <small class="text-muted d-block mb-1">Pending Alerts</small>
+                    <h4 class="mb-1">{{ pending_alert_count }}</h4>
+                    <small class="text-warning">Awaiting action</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card kpi-card h-100">
+                <div class="card-body">
+                    <small class="text-muted d-block mb-1">Complaints</small>
+                    <h4 class="mb-1">{{ pending_complaint_count }}</h4>
+                    <small class="text-success">Resolved: {{ resolved_complaint_count }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card section-card mb-4">
+        <div class="card-header">
+            <i class="bi bi-lightning-charge me-2"></i>Quick Actions
+        </div>
+        <div class="card-body">
+            <div class="row g-2">
+                <div class="col-md-3 d-grid"><a class="btn btn-primary" href="{% url 'view_officers' %}"><i class="bi bi-people me-1"></i>Manage Officers</a></div>
+                <div class="col-md-3 d-grid"><a class="btn btn-outline-primary" href="{% url 'view_complaints' %}"><i class="bi bi-journal-text me-1"></i>Complaint Queue</a></div>
+                <div class="col-md-3 d-grid"><a class="btn btn-outline-primary" href="{% url 'view_detections' %}"><i class="bi bi-broadcast me-1"></i>Detection Feed</a></div>
+                <div class="col-md-3 d-grid"><a class="btn btn-outline-primary" href="{% url 'view_cameras' %}"><i class="bi bi-camera-video me-1"></i>Camera Network</a></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-6">
+            <div class="card section-card h-100">
+                <div class="card-header">
+                    <i class="bi bi-person-lines-fill me-2"></i>Officer Roster
+                </div>
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle">
+                        <thead>
+                            <tr><th>Officer</th><th>Station</th><th>Badge</th><th>Duty</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for officer in officers %}
+                            <tr>
+                                <td>{{ officer.user.username }}</td>
+                                <td>{{ officer.station.name|default:"-" }}</td>
+                                <td>{{ officer.badge_number|default:"-" }}</td>
+                                <td>
+                                    {% if officer.is_on_duty %}
+                                    <span class="badge text-bg-success">On Duty</span>
+                                    {% else %}
+                                    <span class="badge text-bg-secondary">Off Duty</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No officers in this office scope.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6">
+            <div class="card section-card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-bell me-2"></i>Recent Alerts</span>
+                    <span class="badge bg-warning text-dark">{{ pending_alert_count }} Pending</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle">
+                        <thead>
+                            <tr><th>Time</th><th>Animal</th><th>User</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for alert in recent_alerts %}
+                            <tr>
+                                <td>{{ alert.created_at|date:"Y-m-d H:i" }}</td>
+                                <td>{{ alert.detection_event.label }}</td>
+                                <td>{{ alert.user.username }}</td>
+                                <td>
+                                    {% if alert.status == "pending" %}
+                                    <span class="badge text-bg-warning">Pending</span>
+                                    {% elif alert.status == "sent" %}
+                                    <span class="badge text-bg-success">Sent</span>
+                                    {% elif alert.status == "failed" %}
+                                    <span class="badge text-bg-danger">Failed</span>
+                                    {% else %}
+                                    <span class="badge text-bg-secondary">{{ alert.status|title }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No alerts available.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-xl-6">
+            <div class="card section-card h-100">
+                <div class="card-header">
+                    <i class="bi bi-search-heart me-2"></i>Recent Detections
+                </div>
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle">
+                        <thead>
+                            <tr><th>Time</th><th>Animal</th><th>Camera</th><th>Risk</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for d in recent_detections %}
+                            <tr>
+                                <td>{{ d.created_at|date:"Y-m-d H:i" }}</td>
+                                <td>{{ d.label }}</td>
+                                <td>{{ d.camera.location_name|default:"-" }}</td>
+                                <td>
+                                    {% if d.risk_level == "CRITICAL" %}
+                                    <span class="badge text-bg-danger">CRITICAL</span>
+                                    {% elif d.risk_level == "HIGH" %}
+                                    <span class="badge text-bg-warning">HIGH</span>
+                                    {% elif d.risk_level == "MEDIUM" %}
+                                    <span class="badge text-bg-info">MEDIUM</span>
+                                    {% else %}
+                                    <span class="badge text-bg-success">LOW</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No detections available.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6">
+            <div class="card section-card mb-4">
+                <div class="card-header">
+                    <i class="bi bi-clipboard-check me-2"></i>Recent Complaints
+                </div>
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle">
+                        <thead>
+                            <tr><th>Time</th><th>User</th><th>Priority</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for c in recent_complaints %}
+                            <tr>
+                                <td>{{ c.created_at|date:"Y-m-d H:i" }}</td>
+                                <td>{{ c.user.username }}</td>
+                                <td>{{ c.priority|title }}</td>
+                                <td>
+                                    {% if c.status == "resolved" %}
+                                    <span class="badge text-bg-success">Resolved</span>
+                                    {% elif c.status == "in_progress" %}
+                                    <span class="badge text-bg-primary">In Progress</span>
+                                    {% elif c.status == "assigned" %}
+                                    <span class="badge text-bg-info">Assigned</span>
+                                    {% elif c.status == "rejected" %}
+                                    <span class="badge text-bg-danger">Rejected</span>
+                                    {% else %}
+                                    <span class="badge text-bg-warning">Pending</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No complaints available.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card section-card">
+                <div class="card-header">
+                    <i class="bi bi-camera-reels me-2"></i>Recent Cameras
+                </div>
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle">
+                        <thead>
+                            <tr><th>Device</th><th>Location</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for cam in recent_cameras %}
+                            <tr>
+                                <td>{{ cam.device_id }}</td>
+                                <td>{{ cam.location_name|default:"-" }}</td>
+                                <td>
+                                    {% if cam.is_active %}
+                                    <span class="badge text-bg-success">Active</span>
+                                    {% else %}
+                                    <span class="badge text-bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center py-4 text-muted">No cameras available.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

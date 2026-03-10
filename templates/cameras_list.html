@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load auth_extras %}
+
+{% block title %}AI Cameras - WildGuard{% endblock %}
+
+{% block content %}
+<style>
+.cam-hero {
+    background: linear-gradient(135deg, #0b3d2e, #145a46 55%, #0f4c81);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 14px 28px rgba(11, 61, 46, 0.22);
+}
+.cam-hero h2,
+.cam-hero small {
+    color: #f3fff9 !important;
+}
+.cam-stat {
+    border-radius: 12px;
+    border: 1px solid #d7e4de;
+    background: linear-gradient(135deg, #f5fbf8, #f3f8ff);
+    padding: 12px 14px;
+}
+</style>
+<div class="container mt-4">
+
+    <!-- Header -->
+    <div class="cam-hero d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-camera-video me-2"></i>AI Camera Monitoring</h2>
+            <small class="opacity-75">Live surveillance endpoints and command actions</small>
+        </div>
+        {% if user.is_superuser or user|is_officer %}
+        <a href="{% url 'add_camera' %}" class="btn btn-light fw-semibold">
+            <i class="bi bi-plus-lg me-1"></i>Add AI Camera
+        </a>
+        {% elif user|is_office %}
+        <a href="{% url 'office_section' %}" class="btn btn-light fw-semibold">
+            <i class="bi bi-grid me-1"></i>Office Section
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4"><div class="cam-stat"><div class="text-muted small">Total Cameras</div><div class="fw-bold fs-5">{{ cameras|length }}</div></div></div>
+        <div class="col-md-4"><div class="cam-stat"><div class="text-muted small">Status</div><div class="fw-bold fs-6">Auto-refresh every 30 seconds</div></div></div>
+        <div class="col-md-4"><div class="cam-stat"><div class="text-muted small">Scope</div><div class="fw-bold fs-6">Station linked devices</div></div></div>
+    </div>
+
+    <!-- Search Bar -->
+    <form method="get" class="mb-3">
+        <div class="input-group">
+            <input type="text" name="q" value="{{ request.GET.q }}"
+                   class="form-control"
+                   placeholder="Search by Device ID or Location">
+            <button class="btn btn-outline-secondary">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+    </form>
+
+    <!-- Table Card -->
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-0">
+
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Device ID</th>
+                        <th>Location</th>
+                        <th>Assigned Area</th>
+                        <th>Status</th>
+                        <th>Last Seen</th>
+                        <th>Feed</th>
+                        <th>Status Note</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for camera in cameras %}
+                    <tr>
+
+                        <!-- Device ID -->
+                        <td class="ps-4 fw-bold">
+                            {{ camera.device_id }}
+                        </td>
+
+                        <!-- Location -->
+                        <td>{{ camera.location_name }}</td>
+
+                        <!-- Assigned Area -->
+                        <td>
+                            {% if camera.station %}
+                                <span class="badge bg-info text-dark">
+                                    Station: {{ camera.station.name }}
+                                </span>
+                            {% else %}
+                                <span class="text-muted">Unassigned</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Status -->
+                        <td>
+                            {% if camera.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Last Detection -->
+                        <td>
+                            {% if camera.last_seen %}
+                                {{ camera.last_seen|date:"M d, Y H:i" }}
+                            {% else %}
+                                <span class="text-muted">No heartbeat</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Feed -->
+                        <td>
+                            {% if camera.feed_url %}
+                                <span class="badge bg-primary">Configured</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Not set</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Status Note -->
+                        <td>
+                            <span class="badge bg-secondary">Managed by live monitor</span>
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="text-end pe-4">
+
+                            <!-- Live View -->
+                            <a href="{% url 'camera_live' camera.id %}"
+                               class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-play-circle"></i>
+                            </a>
+
+                            <!-- Send Alert -->
+                            <a href="{% url 'send_alert' camera.id %}"
+                               class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-bell"></i>
+                            </a>
+
+                            <!-- Edit -->
+                            {% if user.is_superuser or user|is_officer %}
+                                <a href="{% url 'edit_camera' camera.id %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <a href="{% url 'delete_camera' camera.id %}"
+                                   class="btn btn-sm btn-outline-dark"
+                                   onclick="return confirm('Delete this camera permanently? This action cannot be undone.')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            No AI cameras found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Auto Refresh Every 30 Seconds -->
+<script>
+    setTimeout(function(){
+        location.reload();
+    }, 30000);
+</script>
+
+{% endblock %}

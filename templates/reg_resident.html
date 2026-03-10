@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Local Residents - WildGuard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h3 class="fw-bold mb-1">
+                🏠 Residents - {{ station.name }}
+            </h3>
+            <small class="text-muted">
+                Total Residents: {{ residents|length }}
+            </small>
+        </div>
+
+        <a href="{% url 'officer_dashboard' %}" 
+           class="btn btn-outline-secondary">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Search -->
+    <div class="card shadow-sm border-0 rounded-4 mb-3">
+        <div class="card-body">
+            <input type="text" 
+                   id="searchInput" 
+                   class="form-control"
+                   placeholder="🔍 Search resident by name, username or location...">
+        </div>
+    </div>
+
+    <!-- Residents Table -->
+    <div class="card shadow border-0 rounded-4 overflow-hidden">
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+
+                <thead style="background:linear-gradient(135deg,#1565c0,#1976d2); color:white;">
+                    <tr>
+                        <th class="ps-4">Resident</th>
+                        <th>Username</th>
+                        <th>Phone</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="residentTable">
+
+                    {% for resident in residents %}
+                    <tr>
+
+                        <!-- Resident Info -->
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+
+                                <div class="avatar-circle me-3">
+                                    {{ resident.user.username|slice:":1"|upper }}
+                                </div>
+
+                                <div>
+                                    <div class="fw-bold">
+                                        {{ resident.user.first_name }} {{ resident.user.last_name }}
+                                    </div>
+                                    <small class="text-muted">
+                                        ID: #{{ resident.id }}
+                                    </small>
+                                </div>
+
+                            </div>
+                        </td>
+
+                        <!-- Username -->
+                        <td>{{ resident.user.username }}</td>
+
+                        <!-- Phone -->
+                        <td>{{ resident.phone_number|default:"-" }}</td>
+
+                        <!-- Location -->
+                        <td>
+                            <span class="badge bg-info bg-opacity-10 text-info px-3 py-2">
+                                {{ resident.location }}
+                            </span>
+                        </td>
+
+                        <!-- Status -->
+                        <td>
+                            {% if resident.user.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <div style="font-size:40px;">🏠</div>
+                            <p class="mt-2 mb-0">
+                                No residents registered in this station.
+                            </p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Styling -->
+<style>
+.avatar-circle{
+    width:40px;
+    height:40px;
+    background:#1976d2;
+    color:white;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+}
+</style>
+
+<!-- Search Script -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const input = document.getElementById("searchInput");
+
+    input.addEventListener("keyup", function () {
+        let filter = this.value.toLowerCase();
+        let rows = document.querySelectorAll("#residentTable tr");
+
+        rows.forEach(row => {
+            row.style.display =
+                row.innerText.toLowerCase().includes(filter) ? "" : "none";
+        });
+    });
+});
+</script>
+
+{% endblock %}

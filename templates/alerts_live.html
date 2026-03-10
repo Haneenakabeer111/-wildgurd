@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Live Alerts{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">Live Alerts</h3>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Animal</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in alerts %}
+                <tr>
+                    <td>{{ alert.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>{{ alert.user.username }}</td>
+                    <td>{{ alert.detection_event.label }}</td>
+                    <td>{{ alert.status }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-4">No alerts available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

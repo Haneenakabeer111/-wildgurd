@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Login | WildGuard{% endblock %}
+
+{% block content %}
+<style>
+.auth-wrap {
+    min-height: 86vh;
+    display: flex;
+    align-items: center;
+}
+.auth-card {
+    border: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(8, 30, 22, 0.2);
+}
+.auth-side {
+    background:
+        radial-gradient(circle at 20% 20%, rgba(255, 213, 120, 0.28), transparent 38%),
+        linear-gradient(145deg, #0b3d2e, #135941 58%, #0f4c81);
+    color: #e9fff7;
+    padding: 32px 28px;
+    height: 100%;
+}
+.auth-side h3, .auth-side p, .auth-side li {
+    color: #e9fff7;
+}
+.auth-main {
+    background: #ffffff;
+    padding: 34px 30px;
+}
+.auth-main .form-control {
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+.auth-btn {
+    background: linear-gradient(135deg, #0f4c81, #135941);
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-weight: 600;
+}
+</style>
+
+<div class="container auth-wrap">
+    <div class="row justify-content-center w-100">
+        <div class="col-xl-10 col-lg-11">
+            <div class="card auth-card">
+                <div class="row g-0">
+                    <div class="col-lg-5 d-none d-lg-block">
+                        <div class="auth-side">
+                            <h3 class="fw-bold mb-2"><i class="bi bi-shield-lock-fill me-2"></i>WildGuard</h3>
+                            <p class="mb-4">Government wildlife surveillance and early warning platform.</p>
+                            <ul class="mb-0">
+                                <li>Live station detection feeds</li>
+                                <li>Danger alert escalation workflow</li>
+                                <li>Officer and office operations control</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="auth-main">
+                            <h4 class="fw-bold mb-1">Welcome Back</h4>
+                            <p class="text-muted mb-4">Sign in to access your control dashboard.</p>
+
+                            <form method="post" novalidate>
+                                {% csrf_token %}
+
+                                {% if form.non_field_errors %}
+                                <div class="alert alert-danger py-2">
+                                    {{ form.non_field_errors.0 }}
+                                </div>
+                                {% endif %}
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Username</label>
+                                    {{ form.username|add_class:"form-control"|attr:"placeholder:Enter username" }}
+                                    {% if form.username.errors %}
+                                    <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Password</label>
+                                    {{ form.password|add_class:"form-control"|attr:"placeholder:Enter password" }}
+                                    {% if form.password.errors %}
+                                    <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <button type="submit" class="btn auth-btn w-100">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                                </button>
+                            </form>
+
+                            <div class="text-center mt-4">
+                                <a href="{% url 'password_reset' %}" class="small text-muted">Forgot password?</a>
+                                <div class="mt-2">
+                                    <small class="text-muted">No account?</small>
+                                    <a href="{% url 'register' %}" class="fw-semibold text-success"> Register here</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

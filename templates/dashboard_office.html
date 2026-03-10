@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Office Dashboard{% endblock %}
+
+{% block content %}
+<style>
+.office-hero {
+    background: linear-gradient(135deg, #0b3d2e, #145a46 55%, #0f4c81);
+    color: #fff;
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 0 14px 28px rgba(11, 61, 46, 0.22);
+}
+.office-hero h2,
+.office-hero p {
+    color: #f3fff9 !important;
+}
+</style>
+
+<div class="office-hero d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <h2 class="mb-1">Office Operations Dashboard</h2>
+        <p class="mb-0">
+        {% if office %}
+        {{ office.name }}{% if office.district %} | {{ office.district }}{% endif %}
+        {% else %}
+        Office profile not linked
+        {% endif %}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'add_officer' %}" class="btn btn-warning btn-sm">Add Officer</a>
+        <a href="{% url 'office_section' %}" class="btn btn-light btn-sm">Office Section</a>
+        <a href="{% url 'view_complaints' %}" class="btn btn-outline-light btn-sm">Complaints</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Officers</small><h4>{{ officer_count }}</h4></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Detections</small><h4>{{ detection_count }}</h4></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Pending Alerts</small><h4>{{ pending_alert_count }}</h4></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Pending Complaints</small><h4>{{ pending_complaint_count }}</h4></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><a class="btn btn-primary w-100" href="{% url 'view_officers' %}">Manage Officers</a></div>
+    <div class="col-md-3"><a class="btn btn-primary w-100" href="{% url 'view_complaints' %}">Complaint Queue</a></div>
+    <div class="col-md-3"><a class="btn btn-primary w-100" href="{% url 'view_detections' %}">Detection Feed</a></div>
+    <div class="col-md-3"><a class="btn btn-primary w-100" href="{% url 'view_cameras' %}">Camera Network</a></div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold">Officer Roster</div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Officer</th>
+                    <th>Station</th>
+                    <th>Badge</th>
+                    <th>Duty</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for officer in officers %}
+                <tr>
+                    <td>{{ officer.user.username }}</td>
+                    <td>{{ officer.station.name }}</td>
+                    <td>{{ officer.badge_number }}</td>
+                    <td>
+                        {% if officer.is_on_duty %}
+                        <span class="badge bg-success">On Duty</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Off Duty</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center py-3">No officers mapped to this office scope.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Recent Detections</div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Time</th><th>Animal</th><th>Camera</th><th>Risk</th></tr></thead>
+                    <tbody>
+                        {% for d in recent_detections %}
+                        <tr>
+                            <td>{{ d.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>{{ d.label }}</td>
+                            <td>{{ d.camera.location_name }}</td>
+                            <td>{{ d.risk_level }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-3">No detections found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold">Recent Alerts</div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Time</th><th>Animal</th><th>User</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for a in recent_alerts %}
+                        <tr>
+                            <td>{{ a.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>{{ a.detection_event.label }}</td>
+                            <td>{{ a.user.username }}</td>
+                            <td>{{ a.status }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-3">No alerts found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Recent Complaints</div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Time</th><th>User</th><th>Priority</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for c in recent_complaints %}
+                        <tr>
+                            <td>{{ c.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>{{ c.user.username }}</td>
+                            <td>{{ c.priority }}</td>
+                            <td>{{ c.status }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-3">No complaints found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">Wildlife Risk Map</h2>
+    
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <select id="animalFilter" class="form-select" onchange="loadHeatmap()">
+                <option value="">All Animals</option>
+                {% for animal in animals %}
+                <option value="{{ animal.name }}">{{ animal.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select id="daysFilter" class="form-select" onchange="loadHeatmap()">
+                <option value="7">Last 7 Days</option>
+                <option value="30" selected>Last 30 Days</option>
+                <option value="365">Last Year</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="heatmap" style="height: 600px; width: 100%;"></div>
+    <p id="heatmapStatus" class="text-muted small mt-2 mb-0"></p>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+
+<script>
+    var map = L.map('heatmap').setView([11.0, 77.0], 9);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    var heatLayer = null;
+    var statusEl = document.getElementById('heatmapStatus');
+
+    function loadHeatmap() {
+        var animal = document.getElementById('animalFilter').value;
+        var days = document.getElementById('daysFilter').value;
+        var params = new URLSearchParams({
+            animal: animal,
+            days: days
+        });
+        statusEl.textContent = "Loading risk map data...";
+
+        fetch(`{% url 'api_heatmap_data' %}?${params.toString()}`)
+        .then(res => res.json())
+        .then(data => {
+            if (heatLayer) map.removeLayer(heatLayer);
+            if (!data || !Array.isArray(data.data)) {
+                statusEl.textContent = "Risk data is unavailable right now.";
+                return;
+            }
+
+            var heatPoints = data.data.map(p => [p.lat, p.lng, p.count]);
+            if (!heatPoints.length) {
+                statusEl.textContent = "No detection points found for the selected filters.";
+                return;
+            }
+
+            heatLayer = L.heatLayer(heatPoints, {radius: 25, blur: 15, maxZoom: 12}).addTo(map);
+            statusEl.textContent = `Loaded ${heatPoints.length} detection points.`;
+        })
+        .catch(() => {
+            statusEl.textContent = "Failed to load risk map data.";
+        });
+    }
+
+    loadHeatmap();
+</script>
+{% endblock %}
